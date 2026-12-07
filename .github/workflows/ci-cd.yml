@@ -123,7 +123,7 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         if: ${{ always() && env.SNYK_TOKEN != '' && hashFiles('snyk-deps.sarif') != '' }}
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: snyk-deps.sarif
 
@@ -231,11 +231,23 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          passphrase: ${{ secrets.VPS_SSH_PASSPHRASE }}
           port: ${{ secrets.VPS_PORT || 22 }}
           script: |
             set -e
-            APP_DIR="${{ vars.VPS_APP_DIR || '~/nodus' }}"
+            RAW_DIR="${{ vars.VPS_APP_DIR || '~/nodus' }}"
+            APP_DIR="${RAW_DIR/#\~/$HOME}"
+            if [ ! -d "$APP_DIR/.git" ]; then
+              mkdir -p "$(dirname "$APP_DIR")"
+              git clone "https://github.com/${{ github.repository }}.git" "$APP_DIR"
+            fi
             cd "$APP_DIR"
-            git pull origin main
-            docker compose up -d --build --remove-orphans
-            docker image prune -f
+            git fetch origin main
+            git reset --hard origin/main
+            if docker info >/dev/null 2>&1; then
+              docker compose up -d --build --remove-orphans
+              docker image prune -f
+            else
+              sudo -n docker compose up -d --build --remove-orphans
+              sudo -n docker image prune -f
+            fi
