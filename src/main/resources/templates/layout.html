@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Nodus'">Nodus</title>
+    <link rel="icon" type="image/png" th:href="@{/img/lps-favicon.png(v=2)}">
+    <link rel="shortcut icon" th:href="@{/favicon.ico(v=2)}">
+    <link rel="apple-touch-icon" th:href="@{/img/lps-favicon.png(v=2)}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/nodus.css(v=33)}">
+    <script th:src="@{/js/nodus.js(v=26)}" defer></script>
+</head>
+<body>
+
+<header class="site-header" th:fragment="header">
+    <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+    <div class="header-left">
+        <button id="drawer-toggle"
+                type="button"
+                class="btn drawer-toggle"
+                aria-controls="sidebar-nav"
+                aria-expanded="false"
+                aria-label="Buka menu navigasi"
+                title="Menu">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span class="sr-only">Menu Buku</span>
+        </button>
+        <a class="header-brand" th:href="@{/ui/books}" aria-label="Beranda Nodus">
+            <span class="lps-badge" title="Lembaga Penjamin Simpanan">
+                <img class="lps-logo-img" th:src="@{/img/lps-logo.png}" alt="Lembaga Penjamin Simpanan" />
+            </span>
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="wordmark">Nodus</span>
+        </a>
+    </div>
+
+    <form class="header-search" th:action="@{/ui/search}" method="get" role="search">
+        <button type="submit" class="header-search-btn" aria-label="Cari dokumentasi" title="Cari">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <span class="sr-only">Cari</span>
+        </button>
+        <label for="header-search-input" class="sr-only">Cari dokumentasi</label>
+        <input id="header-search-input"
+               class="input header-search-input"
+               type="search"
+               name="q"
+               th:value="${query}"
+               placeholder="Cari dokumentasi...">
+        <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+    </form>
+
+    <div class="header-actions" th:if="${currentUser != null}">
+        <div class="profile-menu" data-profile-menu>
+            <button type="button"
+                    class="profile-trigger"
+                    data-profile-toggle
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="profile-dropdown"
+                    aria-label="Menu profil pengguna"
+                    title="Profil">
+                <svg class="profile-avatar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8.5" r="3.75"></circle>
+                    <path d="M5.25 19.5a6.75 6.75 0 0 1 13.5 0"></path>
+                </svg>
+            </button>
+
+            <div id="profile-dropdown"
+                 class="profile-dropdown"
+                 role="menu"
+                 hidden>
+                <div class="profile-dropdown-header">
+                    <span class="profile-dropdown-name" th:text="${currentUser.name}">Nama Pengguna</span>
+                    <span class="profile-dropdown-email" th:if="${currentUser.email != null}" th:text="${currentUser.email}">email@nodus.local</span>
+                </div>
+                <div class="profile-dropdown-list">
+                    <form class="profile-dropdown-form" th:action="@{/ui/logout}" method="post">
+                        <button type="submit" class="profile-dropdown-item profile-dropdown-logout" role="menuitem">Keluar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="drawerBackdrop" id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+<nav id="sidebar-nav" class="sidebar" aria-label="Navigasi Buku" th:fragment="sidebar">
+    <div class="sidebar-panel">
+        <div class="sidebar-body">
+            <ul class="sidebar-quick-list">
+                <li>
+                    <a class="sidebar-quick-link"
+                       th:href="@{/ui/books}"
+                       th:classappend="${activeNav == 'books'} ? 'is-active' : ''">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span>Kelola Buku</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-quick-link"
+                       th:href="@{/ui/search}"
+                       th:classappend="${activeNav == 'search'} ? 'is-active' : ''">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="M21 21l-4.35-4.35"></path>
+                        </svg>
+                        <span>Pencarian Full-Text</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-group">
+                <div class="sidebar-section-head">
+                    <button type="button"
+                            class="tree-node-btn sidebar-section-toggle"
+                            th:classappend="${activeBookId != null} ? 'is-active' : ''"
+                            data-tree-toggle="sidebar-all-books"
+                            aria-controls="sidebar-all-books"
+                            th:attr="aria-expanded=${activeBookId != null or activeNav == 'books' ? 'true' : 'false'}">
+                        <span class="sidebar-section-label">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            <span class="sidebar-section-title">Buku</span>
+                        </span>
+                        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <a class="sidebar-add-btn"
+                       th:href="@{/ui/books#new-book-heading}"
+                       title="Buat Buku Baru"
+                       aria-label="Buat Buku Baru">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </a>
+                </div>
+
+                <div id="sidebar-all-books"
+                     class="tree-collapse nav-tree-collapse"
+                     th:classappend="${activeBookId != null or activeNav == 'books'} ? 'is-open' : ''"
+                     th:attr="aria-hidden=${!(activeBookId != null or activeNav == 'books') ? 'true' : 'false'},inert=${!(activeBookId != null or activeNav == 'books') ? '' : null}">
+                    <div class="nav-tree-inner">
+                        <ul class="tree-branch-list" data-sidebar-my-books th:if="${allSidebarTree != null and !#lists.isEmpty(allSidebarTree)}">
+                            <li class="tree-branch-item"
+                                th:each="bkNode : ${allSidebarTree}"
+                                th:with="bk=${bkNode.book}, isBkActive=${activeBookId != null and activeBookId == bk.id}"
+                                th:attr="data-sidebar-book-id=${bk.id}">
+                                <a th:href="@{/ui/books/{id}(id=${bk.id})}"
+                                   class="nav-booklink"
+                                   th:title="${bk.title}"
+                                   th:classappend="${isBkActive} ? 'is-active' : ''">
+                                    <span class="nav-book-label">
+                                        <span class="nav-book-title" th:text="${bk.title}">Judul Buku</span>
+                                        <span class="nav-owner" th:text="${'oleh ' + bk.createdByName}">oleh Penulis</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+
+                        <p class="nav-subempty" th:if="${allSidebarTree == null or #lists.isEmpty(allSidebarTree)}">
+                            Belum ada Buku.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="alerts">
+    <div class="alert alert-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Terjadi kesalahan.</div>
+    <div class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}">Berhasil disimpan.</div>
+</div>
+
+<footer class="site-footer" th:fragment="footer">
+    <span>Nodus Knowledge Base - Dokumentasi Teknis Hierarkis</span>
+</footer>
+
+</body>
+</html>

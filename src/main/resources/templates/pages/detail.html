@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${pageTitle})}"></head>
+<body>
+
+<header th:replace="~{layout :: header}"></header>
+<div th:replace="~{layout :: drawerBackdrop}"></div>
+
+<div class="app-shell">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+
+    <main id="main-content" class="main-content">
+        <div class="doc-view">
+            <div th:replace="~{layout :: alerts}"></div>
+
+            <div class="breadcrumb-bar">
+                <nav class="breadcrumb" aria-label="Jejak lokasi">
+                    <a th:href="@{/ui/books}">Kelola Buku</a>
+                    <span aria-hidden="true">/</span>
+                    <a th:href="@{/ui/books/{id}(id=${book.id})}" th:text="${book.title}">Buku</a>
+                    <span aria-hidden="true">/</span>
+                    <a th:href="@{/ui/chapters/{id}(id=${chapter.id})}" th:text="${chapter.title}">Chapter</a>
+                    <span aria-hidden="true">/</span>
+                    <span class="breadcrumb-current" th:text="${page.title}">Page</span>
+                </nav>
+            </div>
+
+            <header class="doc-hero">
+                <div class="doc-hero-heading">
+                    <h1 class="doc-editable doc-editable-h1"
+                        th:if="${canEdit}"
+                        contenteditable="true"
+                        spellcheck="false"
+                        role="textbox"
+                        aria-label="Ubah judul Page"
+                        title="Klik langsung untuk mengubah judul Page (Enter atau klik luar untuk simpan, Esc untuk batal)"
+                        data-inline-edit="single"
+                        th:attr="data-save-url=@{/ui/pages/{id}/update(id=${page.id})},data-field-name='title',data-sync-page-title='true'"
+                        th:text="${page.title}">Judul Page</h1>
+                    <h1 th:if="${!canEdit}" th:text="${page.title}">Judul Page</h1>
+                    <span class="doc-inline-status" data-inline-status aria-live="polite" th:if="${canEdit}"></span>
+                </div>
+
+                <div class="doc-meta-row">
+                    <span>
+                         <strong th:text="${canEdit ? '' + book.createdByName + '' : book.createdByName}">Nama Pemilik</strong>
+                    </span>
+                    <span th:if="${page.updatedAt != null}" aria-hidden="true">&middot;</span>
+                    <span th:if="${page.updatedAt != null}">
+                        Diperbarui <span th:text="${#temporals.format(page.updatedAt, 'dd MMM yyyy, HH:mm')}">23 Nov 2026</span>
+                    </span>
+                </div>
+
+                <div class="doc-action-row" th:if="${canEdit}">
+                    <button type="button"
+                            class="btn btn-primary"
+                            data-toggle-inline-create="inline-create-object"
+                            aria-controls="inline-create-object"
+                            aria-expanded="false">+ Tambah Blok Konten</button>
+                </div>
+            </header>
+
+            <section class="doc-section" aria-labelledby="objects-heading">
+                <h2 id="objects-heading" class="sr-only">Konten Dokumentasi</h2>
+
+                <form id="inline-create-object"
+                      class="doc-inline-create doc-inline-create-multiline"
+                      th:if="${canEdit}"
+                      th:action="@{/ui/pages/{id}/objects(id=${page.id})}"
+                      method="post"
+                      hidden>
+                    <label for="new-object-md" class="sr-only">Konten Markdown Baru</label>
+                    <textarea id="new-object-md"
+                              class="doc-inline-textarea"
+                              name="contentMd"
+                              maxlength="100000"
+                              placeholder="Tulis blok dokumentasi Markdown baru... (Ctrl+Enter untuk simpan, Esc untuk batal)"
+                              required></textarea>
+                    <div class="doc-inline-create-footer">
+                        <span class="doc-inline-hint">Ctrl+Enter untuk menyimpan &middot; Esc untuk batal</span>
+                        <button type="submit" class="btn btn-primary btn-compact">Tambahkan</button>
+                    </div>
+                </form>
+
+                <p class="doc-empty-copy" th:if="${page.objects == null or #lists.isEmpty(page.objects)}">
+                    <span th:if="${canEdit}">Page ini masih kosong. Klik <strong>+ Tambah Blok Konten</strong> di atas untuk mulai menulis.</span>
+                    <span th:if="${!canEdit}">Pemilik Buku belum menulis konten di halaman ini.</span>
+                </p>
+
+                <ul class="doc-article-list"
+                    th:if="${page.objects != null and !#lists.isEmpty(page.objects)}"
+                    th:attr="data-sortable-list=${canEdit ? 'true' : null},data-reorder-kind=${canEdit ? 'object' : null},data-reorder-url=${canEdit ? '/ui/pages/' + page.id + '/objects/reorder' : null}">
+                    <li class="doc-block"
+                        th:each="obj : ${page.objects}"
+                        th:attr="data-sortable-item=${canEdit ? 'true' : null},data-item-id=${obj.id}">
+                        <div class="doc-block-bar" th:if="${canEdit}">
+                            <div class="doc-block-bar-left">
+                                <span class="drag-handle doc-drag-handle" title="Seret untuk mengurutkan blok" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <circle cx="9" cy="6" r="1.6"></circle>
+                                        <circle cx="15" cy="6" r="1.6"></circle>
+                                        <circle cx="9" cy="12" r="1.6"></circle>
+                                        <circle cx="15" cy="12" r="1.6"></circle>
+                                        <circle cx="9" cy="18" r="1.6"></circle>
+                                        <circle cx="15" cy="18" r="1.6"></circle>
+                                    </svg>
+                                </span>
+                                <span class="doc-inline-status" data-inline-status aria-live="polite"></span>
+                            </div>
+                            <div class="doc-block-bar-right">
+                                <form class="doc-inline-delete"
+                                      th:action="@{/ui/pages/{pId}/objects/{oId}/delete(pId=${page.id}, oId=${obj.id})}"
+                                      method="post"
+                                      data-confirm="Hapus blok konten ini?">
+                                    <button type="submit" class="doc-icon-danger" title="Hapus blok konten" aria-label="Hapus blok konten">&times;</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="doc-markdown-body doc-editable-multiline"
+                             th:if="${canEdit}"
+                             th:id="${'md-preview-' + obj.id}"
+                             contenteditable="true"
+                             role="textbox"
+                             aria-multiline="true"
+                             aria-label="Ubah konten Markdown"
+                             title="Klik langsung pada teks untuk mengubah konten (Ctrl+Enter atau klik luar untuk simpan, Esc untuk batal)"
+                             data-inline-edit="multiline"
+                             th:attr="data-save-url=@{/ui/pages/{pId}/objects/{oId}/update(pId=${page.id}, oId=${obj.id})},data-field-name='contentMd'"
+                             th:text="${obj.contentMd}">Konten Markdown</div>
+
+                        <pre class="doc-markdown-body"
+                             th:if="${!canEdit}"
+                             th:id="${'md-preview-' + obj.id}"
+                             th:text="${obj.contentMd}">Konten Markdown</pre>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </main>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>

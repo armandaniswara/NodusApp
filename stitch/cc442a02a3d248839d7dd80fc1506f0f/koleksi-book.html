@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"surface-bright":"#fff8f5","on-tertiary-fixed-variant":"#00497e","error-container":"#ffdad6","on-secondary":"#ffffff","secondary-container":"#eae1da","tertiary-fixed-dim":"#a0caff","primary":"#781f00","inverse-primary":"#ffb59f","outline-variant":"#dec0b7","surface-container-high":"#eee7e3","surface-dim":"#e0d8d5","on-primary-fixed-variant":"#842503","primary-fixed-dim":"#ffb59f","on-background":"#1e1b19","tertiary-fixed":"#d2e4ff","tertiary-container":"#005999","secondary-fixed":"#eae1da","surface-container":"#f4ece8","error":"#ba1a1a","primary-fixed":"#ffdbd1","secondary-fixed-dim":"#cec5bf","tertiary":"#004172","on-tertiary-container":"#abcfff","surface-container-low":"#faf2ee","primary-container":"#9a3412","on-surface-variant":"#57423c","on-primary-fixed":"#3a0a00","on-surface":"#1e1b19","outline":"#8b716a","surface-container-highest":"#e9e1dd","on-error-container":"#93000a","on-error":"#ffffff","on-secondary-fixed-variant":"#4b4641","surface-variant":"#e9e1dd","surface":"#fff8f5","on-primary":"#ffffff","on-secondary-fixed":"#1f1b17","on-tertiary":"#ffffff","on-primary-container":"#ffbda9","surface-container-lowest":"#ffffff","on-tertiary-fixed":"#001c37","on-secondary-container":"#6a635e","background":"#fff8f5","inverse-surface":"#33302d","surface-tint":"#a53c19","inverse-on-surface":"#f7efeb","secondary":"#645d58"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter":"1rem","margin":"1rem","space-sm":"0.5rem","space-xs":"0.25rem","space-lg":"1.5rem","space-xl":"2.5rem","gutter-desktop":"1.5rem","space-md":"1rem","margin-desktop":"2rem"},"fontFamily":{"headline-lg":["\"Source Serif 4\""],"body-sm":["\"Source Sans 3\""],"label-code":["JetBrains Mono"],"label-meta":["JetBrains Mono"],"headline-md":["\"Source Serif 4\""],"body-md":["\"Source Sans 3\""],"display":["\"Source Serif 4\""],"headline-lg-mobile":["\"Source Serif 4\""],"headline-sm":["\"Source Serif 4\""],"body-lg":["\"Source Sans 3\""]},"fontSize":{"headline-lg":["2.25rem",{"lineHeight":"2.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-sm":["0.875rem",{"lineHeight":"1.375rem","fontWeight":"400"}],"label-code":["0.875rem",{"lineHeight":"1.5rem","fontWeight":"400"}],"label-meta":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.04em","fontWeight":"500"}],"headline-md":["1.5rem",{"lineHeight":"2rem","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["1rem",{"lineHeight":"1.625rem","fontWeight":"400"}],"display":["3rem",{"lineHeight":"3.5rem","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg-mobile":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["1.25rem",{"lineHeight":"1.75rem","fontWeight":"600"}],"body-lg":["1.125rem",{"lineHeight":"1.875rem","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-outline-variant"><div class="h-16 w-full px-gutter-desktop flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><button class="lg:hidden flex items-center justify-center p-space-xs text-on-surface hover:bg-surface-container-high transition-colors" id="sidebar-toggle" type="button"><span class="material-symbols-outlined">menu</span></button><a class="font-headline-md text-headline-md font-bold tracking-tight text-primary select-none" data-path="arsitektur-distribusi" href="#">Nodus</a></div><div class="flex-1 max-w-xl mx-space-md hidden sm:flex items-center gap-space-xs"><div class="relative flex-1"><input class="w-full h-11 px-space-md bg-surface-container-lowest border border-outline text-on-surface font-body-sm text-body-sm focus:border-primary focus:outline-none placeholder:text-on-surface-variant" placeholder="Cari dokumentasi..." type="search"/></div><button class="h-11 px-space-md bg-surface border border-outline hover:bg-surface-container hover:text-on-surface font-body-sm text-body-sm text-on-surface font-semibold transition-colors flex items-center justify-center" type="button">Cari</button></div><div class="flex items-center gap-space-md"><button class="h-9 px-space-sm bg-surface border border-outline-variant hover:bg-surface-container hover:text-on-surface font-label-meta text-label-meta text-on-surface flex items-center gap-space-xs transition-colors" id="theme-toggle" type="button"><span class="material-symbols-outlined text-[16px]">light_mode</span><span class="hidden md:inline">Tema: Terang</span></button><a class="font-label-meta text-label-meta text-on-surface-variant hover:text-on-surface transition-colors hidden md:inline-block uppercase tracking-wider" data-path="api-docs" href="/api-docs">API Docs</a><div class="flex items-center gap-space-sm pl-space-sm border-l border-outline-variant"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-meta text-label-meta font-bold select-none">AW</div><span class="hidden xl:inline-block font-body-sm text-body-sm text-on-surface font-semibold">Alex Wijaya</span></div><a class="h-9 px-space-sm bg-surface border border-outline-variant hover:bg-surface-container hover:text-on-surface font-label-meta text-label-meta text-on-surface-variant transition-colors flex items-center" data-path="login" href="#">Keluar</a></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-72 bg-surface-container border-r border-outline-variant z-40 flex flex-col justify-between overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-150" id="sidebar-panel"><div class="p-space-md flex flex-col gap-space-lg"><div class="flex flex-col gap-space-xs"><div class="px-space-xs py-space-xs font-label-meta text-label-meta text-on-surface-variant uppercase tracking-wider">Book Saya</div><nav class="flex flex-col gap-0.5" data-active-classes="border-l-2 border-primary bg-surface text-primary font-semibold"><a class="flex items-start gap-space-xs px-space-sm py-space-xs text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm" data-path="arsitektur-distribusi" href="#"><span class="font-label-code text-label-code text-on-surface-variant">01.</span><span class="flex-1">Arsitektur Distribusi &amp; ADR</span></a><a class="flex items-start gap-space-xs px-space-sm py-space-xs text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm" data-path="panduan-operasional-runbook" href="#"><span class="font-label-code text-label-code text-on-surface-variant">02.</span><span class="flex-1">Panduan Operasional Runbook</span></a></nav></div><div class="flex flex-col gap-space-xs"><div class="px-space-xs py-space-xs font-label-meta text-label-meta text-on-surface-variant uppercase tracking-wider">Book Pengguna Lain</div><nav class="flex flex-col gap-0.5" data-active-classes="border-l-2 border-primary bg-surface text-primary font-semibold"><a class="flex flex-col px-space-sm py-space-xs text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm" data-path="platform-data-engineering" href="#"><div class="flex items-start gap-space-xs"><span class="font-label-code text-label-code text-on-surface-variant">01.</span><span class="flex-1">Platform Data Engineering</span></div><span class="pl-6 font-label-meta text-label-meta text-on-surface-variant">oleh Sarah Dev</span></a><a class="flex flex-col px-space-sm py-space-xs text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm" data-path="desain-sistem-frontend" href="#"><div class="flex items-start gap-space-xs"><span class="font-label-code text-label-code text-on-surface-variant">02.</span><span class="flex-1">Desain Sistem &amp; Frontend</span></div><span class="pl-6 font-label-meta text-label-meta text-on-surface-variant">oleh Budi Pratama</span></a></nav></div><div class="flex flex-col gap-space-xs"><div class="px-space-xs py-space-xs font-label-meta text-label-meta text-on-surface-variant uppercase tracking-wider">Pintasan</div><nav class="flex flex-col gap-0.5" data-active-classes="border-l-2 border-primary bg-surface text-primary font-semibold"><a aria-current="page" class="flex items-center gap-space-xs px-space-sm py-space-xs transition-colors border-l-2 border-primary bg-surface text-primary font-semibold" data-path="semua-book" href="#"><span>Semua Book</span></a><a class="flex items-center gap-space-xs px-space-sm py-space-xs text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm" data-path="pencarian-full-text" href="#"><span>Pencarian Full-Text</span></a></nav></div></div><div class="p-space-md border-t border-outline-variant font-label-meta text-label-meta text-on-surface-variant"><div class="flex items-center justify-between"><span>v2.4.0-stable</span><span>HTMX + SSR</span></div></div></aside><div class="lg:pl-72 flex flex-col min-h-screen"><main class="flex-1 pt-16 bg-surface w-full px-gutter-desktop py-space-lg"><div class="flex flex-col w-full gap-space-xl">
+<!-- Top Banner / Editorial Context -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-md border-b border-outline-variant">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs font-label-meta text-label-meta text-on-surface-variant uppercase tracking-wider">
+<span>Arsip Repositori</span>
+<span>/</span>
+<span class="text-primary font-semibold">Indeks Koleksi</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Katalog &amp; Manajemen Book</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+        Kelola hierarki repositori dokumentasi, urutan katalog pribadi, serta akses referensi lintas divisi dengan metadata terverifikasi.
+      </p>
+</div>
+<div class="flex items-center gap-space-sm font-label-meta text-label-meta text-on-surface-variant self-start md:self-auto">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-high rounded text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+        4 Book Terindeks
+      </span>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-low rounded text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px]">lock_clock</span>
+        Sinkronisasi Otomatis
+      </span>
+</div>
+</section>
+<!-- Panel Atas: Formulir Buat Book Baru -->
+<section class="bg-surface-container-low p-space-lg rounded-lg border border-outline-variant relative">
+<div class="flex items-center justify-between gap-space-md mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">create_new_folder</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Buat Book Baru</h2>
+</div>
+<span class="font-label-meta text-label-meta text-on-surface-variant uppercase tracking-wider hidden sm:inline">HTMX :: POST /api/books</span>
+</div>
+<form class="flex flex-col gap-space-md" onsubmit="event.preventDefault();">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Input: Judul Book (Wajib) -->
+<div class="lg:col-span-7 flex flex-col gap-space-xs">
+<label class="font-label-meta text-label-meta text-on-surface font-semibold flex items-center justify-between" for="book-title">
+<span>Judul Book <span class="text-error">*</span></span>
+<span class="text-on-surface-variant font-normal">Wajib diisi</span>
+</label>
+<input class="h-11 px-space-md bg-surface-container-lowest border border-outline text-on-surface font-body-sm text-body-sm rounded-DEFAULT focus:border-primary focus:outline-none placeholder:text-on-surface-variant" id="book-title" name="title" placeholder="Contoh: Arsitektur Cloud &amp; Infrastruktur" required="" type="text"/>
+</div>
+<!-- Input: Slug Opsional -->
+<div class="lg:col-span-5 flex flex-col gap-space-xs">
+<label class="font-label-meta text-label-meta text-on-surface font-semibold flex items-center justify-between" for="book-slug">
+<span>Slug URL</span>
+<span class="text-on-surface-variant font-normal">Opsional (otomatis)</span>
+</label>
+<div class="flex items-center bg-surface-container-lowest border border-outline rounded-DEFAULT focus-within:border-primary overflow-hidden">
+<span class="px-space-sm text-on-surface-variant font-label-code text-label-code select-none border-r border-outline-variant bg-surface-container-high py-2.5">/</span>
+<input class="h-11 flex-1 px-space-sm bg-transparent text-on-surface font-label-code text-label-code focus:outline-none placeholder:text-on-surface-variant" id="book-slug" name="slug" placeholder="arsitektur-distribusi" type="text"/>
+</div>
+</div>
+</div>
+<!-- Input: Deskripsi Opsional -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-meta text-label-meta text-on-surface font-semibold flex items-center justify-between" for="book-desc">
+<span>Deskripsi Koleksi</span>
+<span class="text-on-surface-variant font-normal">Maks. 250 karakter</span>
+</label>
+<textarea class="p-space-md bg-surface-container-lowest border border-outline text-on-surface font-body-sm text-body-sm rounded-DEFAULT focus:border-primary focus:outline-none placeholder:text-on-surface-variant resize-y min-h-[72px]" id="book-desc" name="description" placeholder="Ringkasan teknis seputar domain lingkup, panduan arsitektur, atau pedoman operasional..." rows="2"></textarea>
+</div>
+<!-- Tombol Aksi Simpan -->
+<div class="flex items-center justify-between pt-space-xs border-t border-outline-variant/60">
+<p class="font-label-meta text-label-meta text-on-surface-variant">
+          Book yang baru dibuat otomatis ditempatkan di posisi akhir repositori pribadi Anda.
+        </p>
+<button class="h-11 px-space-lg bg-[#9A3412] hover:bg-primary-container text-[#FFFFFF] font-body-sm text-body-sm font-semibold rounded-lg flex items-center justify-center gap-space-xs transition-colors shadow-sm select-none" type="submit">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Simpan Book Baru</span>
+</button>
+</div>
+</form>
+</section>
+<!-- Daftar: Koleksi Aktif -->
+<section class="flex flex-col gap-space-xl">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-xs">
+<div class="flex items-baseline gap-space-sm">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold">Koleksi Aktif</h2>
+<span class="font-label-meta text-label-meta text-on-surface-variant">Hierarki Pembacaan Terkini</span>
+</div>
+<div class="flex items-center gap-space-xs font-label-meta text-label-meta text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">swap_vert</span>
+<span>Reorderable Server-Side</span>
+</div>
+</div>
+<!-- Sub-bagian 1: Book Milik Sendiri -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-3.5 bg-primary-container inline-block"></span>
+<h3 class="font-label-meta text-label-meta uppercase tracking-wider text-on-surface font-bold">Book Saya (Dapat Diedit &amp; Diurutkan)</h3>
+</div>
+<span class="font-label-meta text-label-meta text-primary font-semibold">2 Dokumen Utama</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Item 01: Arsitektur Distribusi & ADR -->
+<article class="bg-surface-container-lowest border border-outline-variant hover:border-outline transition-colors p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md rounded-lg shadow-sm">
+<div class="flex items-start gap-space-md flex-1 min-w-0">
+<span class="font-label-code text-label-code font-bold text-primary bg-surface-container-high px-2 py-1 rounded select-none shrink-0 mt-0.5">01</span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<a class="font-headline-sm text-headline-sm text-on-surface font-semibold hover:text-primary transition-colors hover:underline" data-path="arsitektur-distribusi" href="#">
+                  01. Arsitektur Distribusi &amp; ADR
+                </a>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-label-meta font-medium bg-surface-container-high text-on-surface">
+                  Pemilik: Anda (Alex Wijaya)
+                </span>
+</div>
+<div class="flex items-center gap-space-xs font-label-code text-label-code text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span class="text-primary-container font-medium">arsitektur-distribusi</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">
+                Keputusan arsitektur sistem terdistribusi, event-driven pattern, dan protokol komunikasi.
+              </p>
+</div>
+</div>
+<!-- Aksi Kontrol Posisi & Kelola -->
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pt-space-xs md:pt-0 border-t md:border-t-0 border-outline-variant/50 w-full md:w-auto justify-end">
+<div class="inline-flex rounded-lg border border-outline-variant overflow-hidden bg-surface-container-low">
+<button class="px-2.5 py-1.5 text-on-surface-variant/40 bg-surface-container cursor-not-allowed flex items-center gap-1 font-label-meta text-label-meta border-r border-outline-variant select-none" disabled="" title="Buku ini sudah di urutan paling atas" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span>Naik</span>
+</button>
+<button class="px-2.5 py-1.5 text-on-surface hover:bg-surface-container-highest transition-colors flex items-center gap-1 font-label-meta text-label-meta select-none" title="Pindahkan ke bawah" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+<span>Turun</span>
+</button>
+</div>
+<button class="h-9 px-space-sm bg-surface-container-lowest border border-[#991B1B] text-[#991B1B] hover:bg-error-container hover:text-on-error-container font-label-meta text-label-meta font-semibold rounded-lg flex items-center gap-1 transition-colors select-none" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+<span>Hapus</span>
+</button>
+</div>
+</article>
+<!-- Item 02: Panduan Operasional Runbook -->
+<article class="bg-surface-container-lowest border border-outline-variant hover:border-outline transition-colors p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md rounded-lg shadow-sm">
+<div class="flex items-start gap-space-md flex-1 min-w-0">
+<span class="font-label-code text-label-code font-bold text-primary bg-surface-container-high px-2 py-1 rounded select-none shrink-0 mt-0.5">02</span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<a class="font-headline-sm text-headline-sm text-on-surface font-semibold hover:text-primary transition-colors hover:underline" data-path="panduan-operasional-runbook" href="#">
+                  02. Panduan Operasional Runbook
+                </a>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-label-meta font-medium bg-surface-container-high text-on-surface">
+                  Pemilik: Anda (Alex Wijaya)
+                </span>
+</div>
+<div class="flex items-center gap-space-xs font-label-code text-label-code text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span class="text-primary-container font-medium">ops-runbook</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">
+                Standar prosedur darurat insiden P1, failover database, dan replikasi antarklaster.
+              </p>
+</div>
+</div>
+<!-- Aksi Kontrol Posisi & Kelola -->
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pt-space-xs md:pt-0 border-t md:border-t-0 border-outline-variant/50 w-full md:w-auto justify-end">
+<div class="inline-flex rounded-lg border border-outline-variant overflow-hidden bg-surface-container-low">
+<button class="px-2.5 py-1.5 text-on-surface hover:bg-surface-container-highest transition-colors flex items-center gap-1 font-label-meta text-label-meta border-r border-outline-variant select-none" title="Pindahkan ke atas" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span>Naik</span>
+</button>
+<button class="px-2.5 py-1.5 text-on-surface-variant/40 bg-surface-container cursor-not-allowed flex items-center gap-1 font-label-meta text-label-meta select-none" disabled="" title="Buku ini sudah di urutan terbawah untuk koleksi Anda" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+<span>Turun</span>
+</button>
+</div>
+<button class="h-9 px-space-sm bg-surface-container-lowest border border-[#991B1B] text-[#991B1B] hover:bg-error-container hover:text-on-error-container font-label-meta text-label-meta font-semibold rounded-lg flex items-center gap-1 transition-colors select-none" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+<span>Hapus</span>
+</button>
+</div>
+</article>
+</div>
+</div>
+<!-- Sub-bagian 2: Book Pengguna Lain (Read Only) -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-3.5 bg-secondary-container inline-block"></span>
+<h3 class="font-label-meta text-label-meta uppercase tracking-wider text-on-surface-variant font-bold">Book Pengguna Lain (Repositori Publik Tim)</h3>
+</div>
+<span class="font-label-meta text-label-meta text-on-surface-variant">Akses Baca Terdistribusi</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Item 03: Platform Data Engineering -->
+<article class="bg-surface-container-lowest border border-outline-variant hover:border-outline transition-colors p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md rounded-lg shadow-sm">
+<div class="flex items-start gap-space-md flex-1 min-w-0">
+<span class="font-label-code text-label-code font-bold text-on-surface-variant bg-surface-container-high px-2 py-1 rounded select-none shrink-0 mt-0.5">03</span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<a class="font-headline-sm text-headline-sm text-on-surface font-semibold hover:text-primary transition-colors hover:underline" data-path="platform-data-engineering" href="#">
+                  03. Platform Data Engineering
+                </a>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-label-meta font-medium bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[12px]">visibility</span>
+                  Pemilik: Sarah Dev (Hanya baca)
+                </span>
+</div>
+<div class="flex items-center gap-space-xs font-label-code text-label-code text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span>data-platform</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">
+                Pipeline ingest batch &amp; streaming menggunakan Apache Kafka dan Spark.
+              </p>
+</div>
+</div>
+<!-- Aksi Hanya Baca -->
+<div class="shrink-0 self-end md:self-center pt-space-xs md:pt-0 border-t md:border-t-0 border-outline-variant/50 w-full md:w-auto flex justify-end">
+<a class="h-9 px-space-md bg-surface-container-lowest border border-outline hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors select-none" data-path="platform-data-engineering" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary">menu_book</span>
+<span>Baca Book</span>
+</a>
+</div>
+</article>
+<!-- Item 04: Desain Sistem & Frontend -->
+<article class="bg-surface-container-lowest border border-outline-variant hover:border-outline transition-colors p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md rounded-lg shadow-sm">
+<div class="flex items-start gap-space-md flex-1 min-w-0">
+<span class="font-label-code text-label-code font-bold text-on-surface-variant bg-surface-container-high px-2 py-1 rounded select-none shrink-0 mt-0.5">04</span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<a class="font-headline-sm text-headline-sm text-on-surface font-semibold hover:text-primary transition-colors hover:underline" data-path="desain-sistem-frontend" href="#">
+                  04. Desain Sistem &amp; Frontend
+                </a>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-label-meta font-medium bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[12px]">visibility</span>
+                  Pemilik: Budi Pratama (Hanya baca)
+                </span>
+</div>
+<div class="flex items-center gap-space-xs font-label-code text-label-code text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span>frontend-ds</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">
+                Token desain, hierarki tipografi, dan panduan komponen server-driven UI.
+              </p>
+</div>
+</div>
+<!-- Aksi Hanya Baca -->
+<div class="shrink-0 self-end md:self-center pt-space-xs md:pt-0 border-t md:border-t-0 border-outline-variant/50 w-full md:w-auto flex justify-end">
+<a class="h-9 px-space-md bg-surface-container-lowest border border-outline hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors select-none" data-path="desain-sistem-frontend" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary">menu_book</span>
+<span>Baca Book</span>
+</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- Catatan Konvensi Pengurutan & Standar Penamaan -->
+<section class="p-space-md bg-surface-container-high/60 border-l-4 border-primary rounded-r-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">info</span>
+<div class="flex flex-col">
+<span class="font-label-meta text-label-meta font-bold uppercase tracking-wider text-on-surface">Spesifikasi Pengurutan Katalog</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Nomor urutan (<span class="font-label-code text-label-code">01..99</span>) diatur secara terisolasi per akun pemilik. Pengurutan buku Anda tidak mengubah hierarki pembacaan pengguna lain.
+        </p>
+</div>
+</div>
+<div class="shrink-0 flex items-center gap-space-xs font-label-meta text-label-meta text-on-surface-variant">
+<span>Protokol v2.4</span>
+<span>•</span>
+<a class="text-primary hover:underline font-semibold" href="/swagger-ui">Lihat Skema API</a>
+</div>
+</section>
+</div></main><footer class="w-full bg-surface-container border-t border-outline-variant py-space-sm px-gutter-desktop"><div class="flex flex-col sm:flex-row items-center justify-between gap-space-xs text-on-surface-variant font-label-meta text-label-meta"><div>Nodus Knowledge Base — Dokumentasi Teknis Hierarkis</div><div class="flex items-center gap-space-md"><a class="hover:text-on-surface transition-colors underline decoration-outline" data-path="swagger-ui" href="/swagger-ui">Swagger UI</a></div></div></footer></div><script>(function(){const btn=document.getElementById('theme-toggle');const html=document.documentElement;btn.addEventListener('click',function(){if(html.classList.contains('dark')){html.classList.remove('dark');html.classList.add('light');btn.querySelector('span:not(.material-symbols-outlined)').textContent='Tema: Terang';}else{html.classList.remove('light');html.classList.add('dark');btn.querySelector('span:not(.material-symbols-outlined)').textContent='Tema: Gelap';}});const sbToggle=document.getElementById('sidebar-toggle');const sidebar=document.getElementById('sidebar-panel');if(sbToggle&&sidebar){sbToggle.addEventListener('click',function(){sidebar.classList.toggle('-translate-x-full');});}})();</script></body></html>

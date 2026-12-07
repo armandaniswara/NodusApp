@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${pageTitle})}"></head>
+<body>
+
+<header th:replace="~{layout :: header}"></header>
+<div th:replace="~{layout :: drawerBackdrop}"></div>
+
+<div class="app-shell">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+
+    <main id="main-content" class="main-content">
+        <div class="page-stack">
+            <div th:replace="~{layout :: alerts}"></div>
+
+            <header class="hero-header">
+                <div>
+                    <h1>Pencarian Full-Text Dokumentasi</h1>
+                </div>
+            </header>
+
+            <section class="panel" aria-labelledby="search-form-heading">
+                <h2 id="search-form-heading" class="sr-only">Filter Pencarian</h2>
+                <form class="search-bar-grid" th:action="@{/ui/search}" method="get" data-hx-search role="search">
+                    <div class="field">
+                        <div class="field-label-row">
+                            <label for="search-q">Kata Kunci Query</label>
+                        </div>
+                        <input id="search-q"
+                               class="input"
+                               type="search"
+                               name="q"
+                               th:value="${query}"
+                               placeholder="Ketik kata kunci pencarian...">
+                    </div>
+                    <div class="field">
+                        <label for="search-type">Filter Entitas</label>
+                        <select id="search-type" class="select" name="type">
+                            <option value="" th:selected="${selectedType == ''}">Semua Tipe</option>
+                            <option value="book" th:selected="${selectedType == 'book'}">Buku</option>
+                            <option value="chapter" th:selected="${selectedType == 'chapter'}">Chapter</option>
+                            <option value="page" th:selected="${selectedType == 'page'}">Page</option>
+                            <option value="object" th:selected="${selectedType == 'object'}">Object (Markdown)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="M21 21l-4.35-4.35"></path>
+                        </svg>
+                        <span>Cari Dokumen</span>
+                    </button>
+                </form>
+                <p id="search-loading" class="search-loading" aria-live="polite">Memuat hasil pencarian...</p>
+            </section>
+
+            <div id="search-results-container">
+                <div th:fragment="resultsFragment">
+                    <div class="alert alert-error" role="alert" th:if="${searchError}" th:text="${searchError}">
+                        Parameter pencarian tidak valid.
+                    </div>
+
+                    <div class="empty-state" th:if="${searchError == null and (query == null or #strings.isEmpty(#strings.trim(query)))}">
+                        <h3>Masukkan kata kunci untuk memulai pencarian</h3>
+                        <p class="item-meta">Hasil akan diperbarui secara langsung saat Anda mengetik minimal 2 karakter atau menekan tombol Cari Dokumen.</p>
+                    </div>
+
+                    <div class="empty-state" th:if="${searchResults != null and #lists.isEmpty(searchResults.items)}">
+                        <h3>Tidak ada hasil yang cocok</h3>
+                        <p class="item-meta">Coba kata kunci lain atau ubah filter entitas ke Semua Tipe.</p>
+                    </div>
+
+                    <section th:if="${searchResults != null and !#lists.isEmpty(searchResults.items)}" aria-labelledby="results-heading">
+                        <div class="section-bar" style="margin-bottom: 14px;">
+                            <h2 id="results-heading">
+                                Hasil Pencarian
+                                <span class="stat-chip" style="margin-left: 8px;" th:text="${searchResults.totalItems} + ' Item'">0 Item</span>
+                            </h2>
+                            <span class="panel-tag">Diurutkan Berdasarkan Relevansi</span>
+                        </div>
+
+                        <ul class="item-list">
+                            <li class="search-result-card" th:each="item : ${searchResults.items}">
+                                <div>
+                                    <span class="pos-badge type-badge"
+                                          th:classappend="${item.type == 'page' ? 'type-badge-page' : (item.type == 'object' ? 'type-badge-object' : (item.type == 'book' ? 'type-badge-book' : 'type-badge-chapter'))}"
+                                          th:text="${'[' + #strings.toUpperCase(item.type) + ']'}">[OBJECT]</span>
+                                </div>
+
+                                <div class="item-main">
+                                    <p class="breadcrumb" style="margin: 0 0 6px;">
+                                        <span th:text="${item.path.bookTitle}">Buku</span>
+                                        <span th:if="${item.path.chapterTitle != null}" th:text="${' / ' + item.path.chapterTitle}"> / Chapter</span>
+                                        <span th:if="${item.path.pageTitle != null}" th:text="${' / ' + item.path.pageTitle}"> / Page</span>
+                                    </p>
+
+                                    <a class="item-title-link"
+                                       th:href="${item.type == 'book' ? '/ui/books/' + item.id : (item.type == 'chapter' ? '/ui/chapters/' + item.id : (item.type == 'page' ? '/ui/pages/' + item.id : '/ui/pages/' + item.path.pageId))}">
+                                        <span th:text="${item.title}">Judul Hasil</span>
+                                    </a>
+
+                                    <div class="search-snippet-box" th:text="${item.plainSnippet()}">Potongan teks</div>
+
+                                    <div class="search-card-footer">
+                                        <span class="panel-tag" th:text="${'Tipe: ' + #strings.toUpperCase(item.type)}">Tipe: OBJECT</span>
+                                        <a class="btn btn-compact"
+                                           th:href="${item.type == 'book' ? '/ui/books/' + item.id : (item.type == 'chapter' ? '/ui/chapters/' + item.id : (item.type == 'page' ? '/ui/pages/' + item.id : '/ui/pages/' + item.path.pageId))}"
+                                           th:text="${item.type == 'book' ? 'Lihat Buku' : (item.type == 'chapter' ? 'Lihat Chapter' : 'Buka Halaman')}">Buka Halaman</a>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>

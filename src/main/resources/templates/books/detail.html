@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${pageTitle})}"></head>
+<body>
+
+<header th:replace="~{layout :: header}"></header>
+<div th:replace="~{layout :: drawerBackdrop}"></div>
+
+<div class="app-shell has-right-sidebar">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+
+    <main id="main-content" class="main-content">
+        <div class="doc-view">
+            <div th:replace="~{layout :: alerts}"></div>
+
+            <header class="doc-book-header">
+                <div class="doc-book-header-row">
+                    <div class="doc-book-header-main">
+                        <h1 class="doc-book-title doc-editable"
+                            th:if="${canEdit}"
+                            contenteditable="true"
+                            spellcheck="false"
+                            role="textbox"
+                            aria-label="Ubah judul Buku"
+                            title="Klik langsung untuk mengubah judul Buku (Enter atau klik luar untuk simpan, Esc untuk batal)"
+                            data-inline-edit="single"
+                            th:attr="data-save-url=@{/ui/books/{id}/update(id=${book.id})},data-field-name='title',data-redirect-to='book'"
+                            th:text="${book.title}">Judul Buku</h1>
+                        <h1 class="doc-book-title" th:if="${!canEdit}" th:text="${book.title}">Judul Buku</h1>
+                        <span class="slug-pill doc-book-slug"
+                              th:if="${book.slug != null and !#strings.isEmpty(book.slug)}"
+                              th:text="${'/' + book.slug}">/slug-buku</span>
+                        <span class="doc-inline-status" data-inline-status aria-live="polite" th:if="${canEdit}"></span>
+                    </div>
+                    <button type="button"
+                            class="outline-mobile-toggle"
+                            data-outline-toggle
+                            aria-controls="right-outline"
+                            aria-expanded="false">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                        <span>Daftar Isi</span>
+                    </button>
+                </div>
+                <p class="doc-book-desc" th:if="${book.description != null and !#strings.isEmpty(book.description)}" th:text="${book.description}">Deskripsi Buku</p>
+                <div class="doc-book-meta">
+                    <span th:text="${(chapterSections != null ? #lists.size(chapterSections) : 0) + ' Chapter'}">0 Chapter</span>
+                </div>
+            </header>
+
+            <p class="doc-empty-copy" th:if="${chapterSections == null or #lists.isEmpty(chapterSections)}">
+                <span th:if="${canEdit}">Belum ada Chapter di Buku ini.</span>
+                <span th:if="${!canEdit}">Pemilik Buku belum menambahkan Chapter pada Buku ini.</span>
+            </p>
+
+            <ul class="doc-chapter-flow"
+                th:if="${chapterSections != null and !#lists.isEmpty(chapterSections)}"
+                th:attr="data-sortable-list=${canEdit ? 'true' : null},data-reorder-kind=${canEdit ? 'chapter' : null},data-reorder-url=${canEdit ? '/ui/books/' + book.id + '/chapters/reorder' : null}">
+                <li class="doc-chapter-section"
+                    th:each="chSec : ${chapterSections}"
+                    th:id="${'chapter-' + chSec.chapter.id}"
+                    th:attr="data-sortable-item=${canEdit ? 'true' : null},data-item-id=${chSec.chapter.id}">
+                    <div class="doc-chapter-section-head">
+                        <div class="doc-section-title-group">
+                            <span class="drag-handle doc-drag-handle" th:if="${canEdit}" title="Seret untuk mengurutkan Chapter" aria-hidden="true">
+                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <circle cx="9" cy="6" r="1.6"></circle>
+                                    <circle cx="15" cy="6" r="1.6"></circle>
+                                    <circle cx="9" cy="12" r="1.6"></circle>
+                                    <circle cx="15" cy="12" r="1.6"></circle>
+                                    <circle cx="9" cy="18" r="1.6"></circle>
+                                    <circle cx="15" cy="18" r="1.6"></circle>
+                                </svg>
+                            </span>
+                            <h2 class="doc-chapter-heading doc-editable"
+                                th:if="${canEdit}"
+                                contenteditable="true"
+                                spellcheck="false"
+                                role="textbox"
+                                aria-label="Ubah judul Chapter"
+                                title="Klik langsung untuk mengubah judul Chapter (Enter atau klik luar untuk simpan, Esc untuk batal)"
+                                data-inline-edit="single"
+                                th:attr="data-save-url=@{/ui/chapters/{id}/update(id=${chSec.chapter.id})},data-field-name='title',data-redirect-to='book',data-book-id=${book.id}"
+                                th:text="${chSec.chapter.title}">Judul Chapter</h2>
+                            <h2 class="doc-chapter-heading" th:if="${!canEdit}" th:text="${chSec.chapter.title}">Judul Chapter</h2>
+                            <span class="doc-inline-status" data-inline-status aria-live="polite" th:if="${canEdit}"></span>
+                        </div>
+
+                        <div class="doc-section-actions" th:if="${canEdit}">
+                            <button type="button"
+                                    class="doc-text-action"
+                                    th:attr="data-toggle-inline-create=${'inline-create-page-' + chSec.chapter.id},aria-controls=${'inline-create-page-' + chSec.chapter.id}"
+                                    aria-expanded="false">+ Tambah Page</button>
+                            <form class="doc-inline-delete"
+                                  th:action="@{/ui/chapters/{id}/delete(id=${chSec.chapter.id})}"
+                                  method="post"
+                                  data-confirm="Hapus Chapter ini beserta seluruh Page dan kontennya?">
+                                <input type="hidden" name="redirectTo" value="book">
+                                <input type="hidden" name="bookId" th:value="${book.id}">
+                                <button type="submit" class="doc-icon-danger" title="Hapus Chapter" aria-label="Hapus Chapter">&times;</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <p class="doc-section-desc doc-chapter-desc doc-editable"
+                       th:if="${canEdit}"
+                       contenteditable="true"
+                       spellcheck="false"
+                       role="textbox"
+                       aria-label="Ubah deskripsi Chapter"
+                       title="Klik langsung untuk menambah atau mengubah deskripsi Chapter (Ctrl+Enter atau klik luar untuk simpan, Esc untuk batal)"
+                       data-inline-edit="multiline"
+                       data-allow-empty="true"
+                       data-placeholder="Tambahkan deskripsi chapter..."
+                       th:attr="data-save-url=@{/ui/chapters/{id}/update(id=${chSec.chapter.id})},data-field-name='description',data-redirect-to='book',data-book-id=${book.id}"
+                       th:text="${chSec.chapter.description}"></p>
+                    <p class="doc-section-desc doc-chapter-desc"
+                       th:if="${!canEdit and chSec.chapter.description != null and !#strings.isEmpty(chSec.chapter.description)}"
+                       th:text="${chSec.chapter.description}"></p>
+
+                    <p class="doc-empty-copy doc-empty-compact" th:if="${chSec.pages == null or #lists.isEmpty(chSec.pages)}">
+                        <span th:if="${canEdit}">Belum ada Page pada Chapter ini. Klik <strong>+ Tambah Page</strong> di atas untuk mulai menambahkan Page.</span>
+                        <span th:if="${!canEdit}">Belum ada halaman pada Chapter ini.</span>
+                    </p>
+
+                    <form th:id="${'inline-create-page-' + chSec.chapter.id}"
+                          class="doc-inline-create"
+                          th:if="${canEdit}"
+                          th:action="@{/ui/chapters/{id}/pages(id=${chSec.chapter.id})}"
+                          method="post"
+                          hidden>
+                        <input type="hidden" name="redirectTo" value="book">
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+                        <label th:for="${'new-page-title-' + chSec.chapter.id}" class="sr-only">Judul Page Baru</label>
+                        <input th:id="${'new-page-title-' + chSec.chapter.id}"
+                               class="doc-inline-input"
+                               type="text"
+                               name="title"
+                               maxlength="200"
+                               placeholder="Ketik judul Page baru..."
+                               required>
+                        <label th:for="${'new-page-desc-' + chSec.chapter.id}" class="sr-only">Deskripsi Page Baru</label>
+                        <textarea th:id="${'new-page-desc-' + chSec.chapter.id}"
+                                  class="doc-inline-textarea doc-inline-desc-input"
+                                  name="description"
+                                  rows="2"
+                                  maxlength="2000"
+                                  placeholder="Deskripsi singkat halaman (opsional)..."></textarea>
+                        <div class="doc-inline-create-footer">
+                            <span class="doc-inline-hint">Enter pada judul atau klik Simpan &middot; Esc untuk batal</span>
+                            <div class="doc-inline-actions">
+                                <button type="button"
+                                        class="btn btn-compact"
+                                        th:attr="data-toggle-inline-create=${'inline-create-page-' + chSec.chapter.id}">Batal</button>
+                                <button type="submit" class="btn btn-primary btn-compact">Simpan</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <ul class="doc-page-flow"
+                        th:if="${chSec.pages != null and !#lists.isEmpty(chSec.pages)}"
+                        th:attr="data-sortable-list=${canEdit ? 'true' : null},data-reorder-kind=${canEdit ? 'page' : null},data-reorder-url=${canEdit ? '/ui/chapters/' + chSec.chapter.id + '/pages/reorder' : null}">
+                        <li class="doc-page-entry"
+                            th:each="pgSec : ${chSec.pages}"
+                            th:id="${'page-' + pgSec.page.id}"
+                            th:attr="data-sortable-item=${canEdit ? 'true' : null},data-item-id=${pgSec.page.id}">
+                            <div class="doc-page-entry-head">
+                                <div class="doc-section-title-group">
+                                    <span class="drag-handle doc-drag-handle" th:if="${canEdit}" title="Seret untuk mengurutkan Page" aria-hidden="true">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <circle cx="9" cy="6" r="1.6"></circle>
+                                            <circle cx="15" cy="6" r="1.6"></circle>
+                                            <circle cx="9" cy="12" r="1.6"></circle>
+                                            <circle cx="15" cy="12" r="1.6"></circle>
+                                            <circle cx="9" cy="18" r="1.6"></circle>
+                                            <circle cx="15" cy="18" r="1.6"></circle>
+                                        </svg>
+                                    </span>
+                                    <h2 class="doc-page-heading doc-editable"
+                                        th:if="${canEdit}"
+                                        contenteditable="true"
+                                        spellcheck="false"
+                                        role="textbox"
+                                        aria-label="Ubah judul Page"
+                                        title="Klik langsung untuk mengubah judul Page (Enter atau klik luar untuk simpan, Esc untuk batal)"
+                                        data-inline-edit="single"
+                                        th:attr="data-save-url=@{/ui/pages/{id}/update(id=${pgSec.page.id})},data-field-name='title',data-redirect-to='book',data-book-id=${book.id}"
+                                        th:text="${pgSec.page.title}">Judul Page</h2>
+                                    <h2 class="doc-page-heading" th:if="${!canEdit}" th:text="${pgSec.page.title}">Judul Page</h2>
+                                    <span class="doc-inline-status" data-inline-status aria-live="polite" th:if="${canEdit}"></span>
+                                </div>
+
+                                <div class="doc-section-actions" th:if="${canEdit}">
+                                    <button type="button"
+                                            class="doc-text-action"
+                                            th:attr="data-toggle-inline-create=${'inline-create-object-' + pgSec.page.id},aria-controls=${'inline-create-object-' + pgSec.page.id}"
+                                            aria-expanded="false">+ Tambah Blok Konten</button>
+                                    <form class="doc-inline-delete"
+                                          th:action="@{/ui/pages/{id}/delete(id=${pgSec.page.id})}"
+                                          method="post"
+                                          data-confirm="Hapus Page ini beserta seluruh blok kontennya?">
+                                        <input type="hidden" name="redirectTo" value="book">
+                                        <input type="hidden" name="bookId" th:value="${book.id}">
+                                        <button type="submit" class="doc-icon-danger" title="Hapus Page" aria-label="Hapus Page">&times;</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <p class="doc-section-desc doc-page-desc doc-editable"
+                               th:if="${canEdit}"
+                               contenteditable="true"
+                               spellcheck="false"
+                               role="textbox"
+                               aria-label="Ubah deskripsi Page"
+                               title="Klik langsung untuk menambah atau mengubah deskripsi Page (Ctrl+Enter atau klik luar untuk simpan, Esc untuk batal)"
+                               data-inline-edit="multiline"
+                               data-allow-empty="true"
+                               data-placeholder="Tambahkan deskripsi halaman..."
+                               th:attr="data-save-url=@{/ui/pages/{id}/update(id=${pgSec.page.id})},data-field-name='description',data-redirect-to='book',data-book-id=${book.id}"
+                               th:text="${pgSec.page.description}"></p>
+                            <p class="doc-section-desc doc-page-desc"
+                               th:if="${!canEdit and pgSec.page.description != null and !#strings.isEmpty(pgSec.page.description)}"
+                               th:text="${pgSec.page.description}"></p>
+
+                            <p class="doc-empty-copy doc-empty-compact" th:if="${pgSec.objects == null or #lists.isEmpty(pgSec.objects)}">
+                                <span th:if="${canEdit}">Belum ada konten. Klik <strong>+ Tambah Blok Konten</strong> untuk mulai menulis.</span>
+                                <span th:if="${!canEdit}">Belum ada konten pada halaman ini.</span>
+                            </p>
+
+                            <ul class="doc-article-list doc-article-nested"
+                                th:if="${pgSec.objects != null and !#lists.isEmpty(pgSec.objects)}"
+                                th:attr="data-sortable-list=${canEdit ? 'true' : null},data-reorder-kind=${canEdit ? 'object' : null},data-reorder-url=${canEdit ? '/ui/pages/' + pgSec.page.id + '/objects/reorder' : null}">
+                                <li class="doc-block"
+                                    th:each="obj : ${pgSec.objects}"
+                                    th:id="${'block-' + obj.id}"
+                                    th:attr="data-sortable-item=${canEdit ? 'true' : null},data-item-id=${obj.id}">
+                                    <div class="doc-block-bar" th:if="${canEdit}">
+                                        <div class="doc-block-bar-left">
+                                            <span class="drag-handle doc-drag-handle" title="Seret untuk mengurutkan blok" aria-hidden="true">
+                                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                    <circle cx="9" cy="6" r="1.6"></circle>
+                                                    <circle cx="15" cy="6" r="1.6"></circle>
+                                                    <circle cx="9" cy="12" r="1.6"></circle>
+                                                    <circle cx="15" cy="12" r="1.6"></circle>
+                                                    <circle cx="9" cy="18" r="1.6"></circle>
+                                                    <circle cx="15" cy="18" r="1.6"></circle>
+                                                </svg>
+                                            </span>
+                                            <span class="doc-inline-status" data-inline-status aria-live="polite"></span>
+                                        </div>
+                                        <div class="doc-block-bar-right">
+                                            <form class="doc-inline-delete"
+                                                  th:action="@{/ui/pages/{pId}/objects/{oId}/delete(pId=${pgSec.page.id}, oId=${obj.id})}"
+                                                  method="post"
+                                                  data-confirm="Hapus blok konten ini?">
+                                                <input type="hidden" name="redirectTo" value="book">
+                                                <input type="hidden" name="bookId" th:value="${book.id}">
+                                                <button type="submit" class="doc-icon-danger" title="Hapus blok konten" aria-label="Hapus blok konten">&times;</button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <div class="doc-markdown-body doc-editable-multiline"
+                                         th:if="${canEdit}"
+                                         th:id="${'md-preview-' + obj.id}"
+                                         contenteditable="true"
+                                         role="textbox"
+                                         aria-multiline="true"
+                                         aria-label="Ubah konten Markdown"
+                                         title="Klik langsung pada teks untuk mengubah konten (Ctrl+Enter atau klik luar untuk simpan, Esc untuk batal)"
+                                         data-inline-edit="multiline"
+                                         th:attr="data-save-url=@{/ui/pages/{pId}/objects/{oId}/update(pId=${pgSec.page.id}, oId=${obj.id})},data-field-name='contentMd',data-redirect-to='book',data-book-id=${book.id}"
+                                         th:text="${obj.contentMd}">Konten Markdown</div>
+
+                                    <pre class="doc-markdown-body"
+                                         th:if="${!canEdit}"
+                                         th:id="${'md-preview-' + obj.id}"
+                                         th:text="${obj.contentMd}">Konten Markdown</pre>
+                                </li>
+                            </ul>
+
+                            <form th:id="${'inline-create-object-' + pgSec.page.id}"
+                                  class="doc-inline-create doc-inline-create-multiline"
+                                  th:if="${canEdit}"
+                                  th:action="@{/ui/pages/{id}/objects(id=${pgSec.page.id})}"
+                                  method="post"
+                                  hidden>
+                                <input type="hidden" name="redirectTo" value="book">
+                                <input type="hidden" name="bookId" th:value="${book.id}">
+                                <label th:for="${'new-object-md-' + pgSec.page.id}" class="sr-only">Konten Markdown Baru</label>
+                                <textarea th:id="${'new-object-md-' + pgSec.page.id}"
+                                          class="doc-inline-textarea"
+                                          name="contentMd"
+                                          maxlength="100000"
+                                          placeholder="Tulis blok dokumentasi Markdown baru... (Ctrl+Enter untuk simpan, Esc untuk batal)"
+                                          required></textarea>
+                                <div class="doc-inline-create-footer">
+                                    <span class="doc-inline-hint">Ctrl+Enter untuk menyimpan &middot; Esc untuk batal</span>
+                                    <div class="doc-inline-actions">
+                                        <button type="button"
+                                                class="btn btn-compact"
+                                                th:attr="data-toggle-inline-create=${'inline-create-object-' + pgSec.page.id}">Batal</button>
+                                        <button type="submit" class="btn btn-primary btn-compact">Simpan</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="doc-section-actions" style="margin-top: 20px;" th:if="${canEdit}">
+                <button type="button"
+                        class="doc-text-action"
+                        data-toggle-inline-create="inline-create-chapter"
+                        aria-controls="inline-create-chapter"
+                        aria-expanded="false">+ Tambah Chapter</button>
+            </div>
+
+            <form id="inline-create-chapter"
+                  class="doc-inline-create"
+                  th:if="${canEdit}"
+                  th:action="@{/ui/books/{id}/chapters(id=${book.id})}"
+                  method="post"
+                  hidden>
+                <input type="hidden" name="redirectTo" value="book">
+                <label for="chapter-title" class="sr-only">Judul Chapter Baru</label>
+                <input id="chapter-title"
+                       class="doc-inline-input"
+                       type="text"
+                       name="title"
+                       maxlength="200"
+                       placeholder="Ketik judul Chapter baru..."
+                       required>
+                <label for="chapter-desc" class="sr-only">Deskripsi Chapter Baru</label>
+                <textarea id="chapter-desc"
+                          class="doc-inline-textarea doc-inline-desc-input"
+                          name="description"
+                          rows="2"
+                          maxlength="2000"
+                          placeholder="Deskripsi singkat chapter (opsional)..."></textarea>
+                <div class="doc-inline-create-footer">
+                    <span class="doc-inline-hint">Enter pada judul atau klik Simpan &middot; Esc untuk batal</span>
+                    <div class="doc-inline-actions">
+                        <button type="button"
+                                class="btn btn-compact"
+                                data-toggle-inline-create="inline-create-chapter">Batal</button>
+                        <button type="submit" class="btn btn-primary btn-compact">Simpan</button>
+                    </div>
+                </div>
+            </form>
+
+            <nav class="book-pager"
+                 aria-label="Navigasi Buku"
+                 th:if="${prevBook != null or nextBook != null}">
+                <a class="book-pager-card book-pager-prev"
+                   th:if="${prevBook != null}"
+                   th:href="@{/ui/books/{id}(id=${prevBook.id})}">
+                    <span class="book-pager-dir">&larr; Sebelumnya</span>
+                    <span class="book-pager-title" th:text="${prevBook.title}">Judul Buku Sebelumnya</span>
+                    <span class="book-pager-sub" th:text="${'/' + prevBook.slug}">/slug-buku</span>
+                </a>
+                <div class="book-pager-spacer" th:if="${prevBook == null}" aria-hidden="true"></div>
+
+                <a class="book-pager-card book-pager-next"
+                   th:if="${nextBook != null}"
+                   th:href="@{/ui/books/{id}(id=${nextBook.id})}">
+                    <span class="book-pager-dir">Selanjutnya &rarr;</span>
+                    <span class="book-pager-title" th:text="${nextBook.title}">Judul Buku Selanjutnya</span>
+                    <span class="book-pager-sub" th:text="${'/' + nextBook.slug}">/slug-buku</span>
+                </a>
+            </nav>
+        </div>
+    </main>
+
+    <aside id="right-outline" class="right-sidebar" aria-label="Daftar Isi Buku">
+        <div class="right-sidebar-head">
+            <span class="right-sidebar-title">Daftar Isi</span>
+            <button type="button"
+                    class="right-sidebar-close"
+                    data-outline-close
+                    aria-label="Tutup Daftar Isi">&times;</button>
+        </div>
+        <div class="right-sidebar-body">
+            <p class="nav-subempty" th:if="${chapterSections == null or #lists.isEmpty(chapterSections)}">
+                Belum ada Chapter di Buku ini.
+            </p>
+            <ul class="outline-tree" th:if="${chapterSections != null and !#lists.isEmpty(chapterSections)}">
+                <li class="outline-chapter-item" th:each="chSec : ${chapterSections}">
+                    <div class="outline-row outline-chapter-row">
+                        <a class="outline-link outline-chapter-link"
+                           th:href="${'#chapter-' + chSec.chapter.id}"
+                           th:title="${chSec.chapter.title}"
+                           th:text="${chSec.chapter.title}"
+                           data-outline-link>Judul Chapter</a>
+                        <button type="button"
+                                class="outline-toggle-btn"
+                                th:if="${chSec.pages != null and !#lists.isEmpty(chSec.pages)}"
+                                th:attr="data-tree-toggle=${'outline-chapter-' + chSec.chapter.id},aria-controls=${'outline-chapter-' + chSec.chapter.id}"
+                                aria-expanded="true"
+                                aria-label="Buka atau tutup daftar Page">
+                            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="tree-collapse nav-tree-collapse is-open"
+                         th:if="${chSec.pages != null and !#lists.isEmpty(chSec.pages)}"
+                         th:id="${'outline-chapter-' + chSec.chapter.id}"
+                         aria-hidden="false">
+                        <div class="nav-tree-inner">
+                            <ul class="outline-sublist outline-page-list">
+                                <li class="outline-page-item" th:each="pgSec : ${chSec.pages}">
+                                    <div class="outline-row outline-page-row">
+                                        <a class="outline-link outline-page-link"
+                                           th:href="${'#page-' + pgSec.page.id}"
+                                           th:title="${pgSec.page.title}"
+                                           th:text="${pgSec.page.title}"
+                                           data-outline-link>Judul Page</a>
+                                        <button type="button"
+                                                class="outline-toggle-btn"
+                                                th:if="${pgSec.objects != null and !#lists.isEmpty(pgSec.objects)}"
+                                                th:attr="data-tree-toggle=${'outline-page-' + pgSec.page.id},aria-controls=${'outline-page-' + pgSec.page.id}"
+                                                aria-expanded="true"
+                                                aria-label="Buka atau tutup daftar Blok Konten">
+                                            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    <div class="tree-collapse nav-tree-collapse is-open"
+                                         th:if="${pgSec.objects != null and !#lists.isEmpty(pgSec.objects)}"
+                                         th:id="${'outline-page-' + pgSec.page.id}"
+                                         aria-hidden="false">
+                                        <div class="nav-tree-inner">
+                                            <ul class="outline-sublist outline-block-list">
+                                                <li class="outline-block-item" th:each="obj, objStat : ${pgSec.objects}">
+                                                    <a class="outline-link outline-block-link"
+                                                       th:href="${'#block-' + obj.id}"
+                                                       th:with="blkLabel=${pgSec.blockLabel(obj, objStat.count)}"
+                                                       th:title="${blkLabel}"
+                                                       th:text="${blkLabel}"
+                                                       data-outline-link>Blok Konten</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </aside>
+</div>
+<div id="outline-backdrop" class="outline-backdrop" aria-hidden="true"></div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>

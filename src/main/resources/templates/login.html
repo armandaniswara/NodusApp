@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${pageTitle})}"></head>
+<body>
+
+<header class="site-header">
+    <a class="skip-link" href="#main-content">Lewati ke form masuk</a>
+    <div class="header-left">
+        <a class="header-brand" th:href="@{/login}" aria-label="Masuk Nodus">
+            <span class="lps-badge" title="Lembaga Penjamin Simpanan">
+                <img class="lps-logo-img" th:src="@{/img/lps-logo.png}" alt="Lembaga Penjamin Simpanan" />
+            </span>
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="wordmark">Nodus</span>
+        </a>
+    </div>
+</header>
+
+<main id="main-content" class="login-shell">
+    <section class="login-frame" aria-labelledby="login-heading">
+        <div>
+            <div class="login-brand-title">Login</div>
+        </div>
+
+        <div class="alert alert-error" role="alert" style="margin-bottom: 0;" th:if="${errorMessage}" th:text="${errorMessage}">
+            Kredensial tidak valid.
+        </div>
+
+        <form class="form-grid" th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="login-email">Email *</label>
+                <input id="login-email"
+                       class="input"
+                       type="email"
+                       name="email"
+                       autocomplete="email"
+                       th:value="${enteredEmail}"
+                       placeholder="nama@contoh.id"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="login-password">Password *</label>
+                <div class="password-group">
+                    <input id="login-password"
+                           class="input"
+                           type="password"
+                           name="password"
+                           placeholder="Masukkan password Anda"
+                           required>
+                    <button type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="login-password"
+                            aria-pressed="false"
+                            aria-label="Tampilkan password">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+
+        <div class="login-footnote">
+            Sesi Web UI memakai HTTP-only cookie dan terhubung langsung ke service Nodus yang sama dengan REST API.
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>

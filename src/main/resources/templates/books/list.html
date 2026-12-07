@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${pageTitle})}"></head>
+<body>
+
+<header th:replace="~{layout :: header}"></header>
+<div th:replace="~{layout :: drawerBackdrop}"></div>
+
+<div class="app-shell">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+
+    <main id="main-content" class="main-content">
+        <div class="page-stack">
+            <div th:replace="~{layout :: alerts}"></div>
+
+            <header class="hero-header">
+                <div>
+                    <h1>Kelola Buku</h1>
+
+                </div>
+            </header>
+
+            <section aria-labelledby="new-book-heading">
+                <div class="section-bar">
+                    <h2 id="new-book-heading">Tambah Buku</h2>
+                </div>
+                <div class="panel-muted">
+                    <form class="form-grid" th:action="@{/ui/books}" method="post">
+                        <div class="form-row-2">
+                            <div class="field">
+                                <div class="field-label-row">
+                                    <label for="book-title">Judul *</label>
+                                </div>
+                                <input id="book-title" class="input" type="text" name="title" maxlength="200" placeholder="Contoh: Panduan Arsitektur Layanan" required>
+                            </div>
+
+                            <div class="field">
+                                <div class="field-label-row">
+                                    <label for="book-slug">Slug URL</label>
+                                    <span class="field-hint">Opsional</span>
+                                </div>
+                                <div class="input-prefix-group">
+                                    <span class="input-prefix">/</span>
+                                    <input id="book-slug" class="input" type="text" name="slug" maxlength="100" placeholder="panduan-arsitektur-layanan">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="book-description">Deskripsi</label>
+                                <span class="field-hint">Opsional</span>
+                            </div>
+                            <textarea id="book-description" class="textarea" name="description" maxlength="5000" placeholder="Ringkasan isi, ruang lingkup, atau tujuan Buku ini..."></textarea>
+                        </div>
+
+                        <div class="form-footer-row" style="justify-content: flex-start;">
+                            <button type="submit" class="btn btn-primary btn-compact">Simpan</button>
+                            <button type="reset" class="btn btn-compact">Batal</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section aria-labelledby="books-list-heading">
+                <div class="section-bar">
+                    <h2 id="books-list-heading">Koleksi Aktif</h2>
+                </div>
+
+                <div class="empty-state" th:if="${myBooks == null or #lists.isEmpty(myBooks)}">
+                    <h3>Belum ada Buku milik Anda</h3>
+                    <p class="item-meta">Gunakan form Buat Buku Baru di atas untuk memulai dokumentasi pertama Anda.</p>
+                </div>
+
+                <ul class="item-list"
+                    th:if="${myBooks != null and !#lists.isEmpty(myBooks)}"
+                    data-sortable-list
+                    data-reorder-kind="book"
+                    th:attr="data-reorder-url=@{/ui/books/reorder}">
+                    <li class="item-card"
+                        th:each="book : ${myBooks}"
+                        data-sortable-item="true"
+                        th:attr="data-item-id=${book.id}">
+                        <div class="item-card-lead">
+                            <span class="drag-handle" title="Seret naik atau turun untuk mengurutkan" aria-hidden="true">
+                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <circle cx="9" cy="6" r="1.6"></circle>
+                                    <circle cx="15" cy="6" r="1.6"></circle>
+                                    <circle cx="9" cy="12" r="1.6"></circle>
+                                    <circle cx="15" cy="12" r="1.6"></circle>
+                                    <circle cx="9" cy="18" r="1.6"></circle>
+                                    <circle cx="15" cy="18" r="1.6"></circle>
+                                </svg>
+                            </span>
+                            <div class="item-main">
+                                <div class="item-title-row">
+                                    <a class="item-title-link" th:href="@{/ui/books/{id}(id=${book.id})}">
+                                        <span th:text="${book.title}">Judul</span>
+                                    </a>
+                                </div>
+                                <p class="item-meta" th:if="${book.description != null and !#strings.isEmpty(book.description)}" th:text="${book.description}">Deskripsi</p>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button type="button"
+                                    class="btn btn-compact"
+                                    th:attr="data-toggle-editor=${'book-edit-panel-' + book.id},aria-controls=${'book-edit-panel-' + book.id}"
+                                    aria-expanded="false">Update</button>
+                            <form th:action="@{/ui/books/{id}/delete(id=${book.id})}" method="post" data-confirm="Hapus Buku ini beserta seluruh Chapter, Page, dan Object di dalamnya?">
+                                <button type="submit" class="btn btn-danger btn-compact">Hapus</button>
+                            </form>
+                        </div>
+                        <div class="book-edit-panel" th:id="${'book-edit-panel-' + book.id}" hidden>
+                            <form class="form-grid" th:action="@{/ui/books/{id}/update(id=${book.id})}" method="post">
+                                <input type="hidden" name="redirectTo" value="list">
+                                <div class="form-row-2">
+                                    <div class="field">
+                                        <label th:for="'edit-book-title-' + ${book.id}">Judul *</label>
+                                        <input th:id="'edit-book-title-' + ${book.id}" class="input" type="text" name="title" th:value="${book.title}" maxlength="200" required>
+                                    </div>
+                                    <div class="field">
+                                        <label th:for="'edit-book-slug-' + ${book.id}">Slug URL *</label>
+                                        <div class="input-prefix-group">
+                                            <span class="input-prefix">/books/</span>
+                                            <input th:id="'edit-book-slug-' + ${book.id}" class="input" type="text" name="slug" th:value="${book.slug}" maxlength="100" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label th:for="'edit-book-desc-' + ${book.id}">Deskripsi</label>
+                                    <textarea th:id="'edit-book-desc-' + ${book.id}" class="textarea" name="description" maxlength="5000" th:text="${book.description}"></textarea>
+                                </div>
+                                <div class="form-footer-row" style="justify-content: flex-end;">
+                                    <button type="button"
+                                            class="btn btn-compact"
+                                            th:attr="data-toggle-editor=${'book-edit-panel-' + book.id}">Batal</button>
+                                    <button type="submit" class="btn btn-primary btn-compact">Simpan</button>
+                                </div>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </main>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+
+</body>
+</html>
