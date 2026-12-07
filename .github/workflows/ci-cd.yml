@@ -80,12 +80,19 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         if: ${{ env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != '' }}
         run: |
-          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'nodus' }} \
-            -Dsonar.host.url="$SONAR_HOST_URL" \
-            -Dsonar.token="$SONAR_TOKEN"
+          SONAR_ARGS=(
+            "-Dsonar.host.url=$SONAR_HOST_URL"
+            "-Dsonar.token=$SONAR_TOKEN"
+            "-Dsonar.projectKey=${SONAR_PROJECT_KEY:-nodus}"
+          )
+          if [ -n "$SONAR_ORGANIZATION" ]; then
+            SONAR_ARGS+=("-Dsonar.organization=$SONAR_ORGANIZATION")
+          fi
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar "${SONAR_ARGS[@]}"
 
       - name: Set up Snyk CLI (optional)
         env:
