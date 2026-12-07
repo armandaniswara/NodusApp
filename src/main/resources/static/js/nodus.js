@@ -105,7 +105,7 @@
                 var emailInput = document.getElementById("login-email");
                 var passInput = document.getElementById("login-password");
                 var demoEmail = fillBtn.getAttribute("data-demo-email") || "arman@nodus.local";
-                var demoPass = fillBtn.getAttribute("data-demo-password") || "kmzwa8awa";
+                var demoPass = fillBtn.getAttribute("data-demo-password") || "";
                 if (emailInput) {
                     emailInput.value = demoEmail;
                 }
@@ -196,6 +196,31 @@
         });
     }
 
+    function setSafeHtml(container, htmlString) {
+        if (!container) {
+            return;
+        }
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(String(htmlString || ""), "text/html");
+        doc.body.querySelectorAll("script, style, iframe, object, embed, base, meta, link").forEach(function (bad) {
+            bad.remove();
+        });
+        doc.body.querySelectorAll("*").forEach(function (el) {
+            Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+                var name = attr.name.toLowerCase();
+                var val = (attr.value || "").trim().toLowerCase();
+                if (name.indexOf("on") === 0 || ((name === "href" || name === "src" || name === "action") && (val.indexOf("javascript:") === 0 || val.indexOf("data:") === 0))) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        });
+        var fragment = document.createDocumentFragment();
+        while (doc.body.firstChild) {
+            fragment.appendChild(document.adoptNode(doc.body.firstChild));
+        }
+        container.replaceChildren(fragment);
+    }
+
     function initLiveSearch() {
         var form = document.querySelector("form[data-hx-search]");
         var target = document.getElementById("search-results-container");
@@ -215,7 +240,9 @@
             if (indicator) {
                 indicator.classList.add("is-visible");
             }
-            fetch(form.action + "?" + params.toString(), {
+            var searchUrl = new URL("/ui/search", window.location.origin);
+            searchUrl.search = params.toString();
+            fetch(searchUrl.toString(), {
                 headers: { "HX-Request": "true" }
             })
                 .then(function (res) {
@@ -225,7 +252,7 @@
                     return res.text();
                 })
                 .then(function (html) {
-                    target.innerHTML = html;
+                    setSafeHtml(target, html);
                 })
                 .catch(function () {
                     // Fallback: user can still submit the form normally.
@@ -1231,7 +1258,7 @@
                 if (sourceEl.querySelector("br, div, p")) {
                     sourceEl.textContent = raw;
                 }
-                rendered.innerHTML = renderTextOrMarkdown(raw);
+                setSafeHtml(rendered, renderTextOrMarkdown(raw));
                 if (badgeEl) {
                     badgeEl.textContent = looksLikeMarkdown(raw) ? "MARKDOWN" : "TEKS";
                 }
@@ -1249,15 +1276,19 @@
                     if (!codeEl || !navigator.clipboard) {
                         return;
                     }
-                    var originalHtml = copyBtn.innerHTML;
+                    var originalNodes = Array.prototype.map.call(copyBtn.childNodes, function (n) {
+                        return n.cloneNode(true);
+                    });
                     navigator.clipboard.writeText(codeEl.textContent || "").then(function () {
                         copyBtn.classList.add("is-copied");
                         copyBtn.setAttribute("title", "Tersalin");
-                        copyBtn.innerHTML = "<svg class=\"icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"></polyline></svg>";
+                        setSafeHtml(copyBtn, "<svg class=\"icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"></polyline></svg>");
                         window.setTimeout(function () {
                             copyBtn.classList.remove("is-copied");
                             copyBtn.setAttribute("title", "Salin kode");
-                            copyBtn.innerHTML = originalHtml;
+                            copyBtn.replaceChildren.apply(copyBtn, originalNodes.map(function (n) {
+                                return n.cloneNode(true);
+                            }));
                         }, 1600);
                     }).catch(function () {
                         // Ignore clipboard errors.

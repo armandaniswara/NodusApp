@@ -17,6 +17,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -40,7 +41,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AuthService {
 
     public static final String SESSION_KEY_PREFIX = "nodus:session:";
-    private static final String DEFAULT_JWT_SECRET = "nodus-lps-default-hmac-sha256-secret-key-2026-min-32-bytes";
     private static final long DEFAULT_TTL_HOURS = 24L;
     private static final String HMAC_ALGORITHM = "HmacSHA256";
     private static final Base64.Encoder BASE64_URL_ENCODER = Base64.getUrlEncoder().withoutPadding();
@@ -55,21 +55,20 @@ public class AuthService {
     private final Map<String, TokenSession> activeTokens = new ConcurrentHashMap<>();
 
     public AuthService(UserRepository userRepository) {
-        this(userRepository, null, DEFAULT_JWT_SECRET, DEFAULT_TTL_HOURS, new BCryptPasswordEncoder());
+        this(userRepository, null, null, DEFAULT_TTL_HOURS, new BCryptPasswordEncoder());
     }
 
     @Autowired
     public AuthService(
             UserRepository userRepository,
             @Autowired(required = false) StringRedisTemplate redisTemplate,
-            @Value("${nodus.jwt.secret:" + DEFAULT_JWT_SECRET + "}") String jwtSecret,
+            @Value("${nodus.jwt.secret:}") String jwtSecret,
             @Value("${nodus.jwt.ttl-hours:24}") Long ttlHours,
             @Autowired(required = false) PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
         this.redisTemplate = redisTemplate;
-        String effectiveSecret = (jwtSecret == null || jwtSecret.isBlank()) ? DEFAULT_JWT_SECRET : jwtSecret;
-        this.signingKey = deriveHmacKey(effectiveSecret);
+        this.signingKey = resolveSigningKey(jwtSecret);
         this.ttlHours = (ttlHours != null && ttlHours > 0) ? ttlHours : DEFAULT_TTL_HOURS;
         this.passwordEncoder = passwordEncoder != null ? passwordEncoder : new BCryptPasswordEncoder();
     }
@@ -237,8 +236,17 @@ public class AuthService {
         return activeTokens.remove(jti) != null;
     }
 
-    private static SecretKey deriveHmacKey(String secret) {
-        byte[] raw = secret.getBytes(StandardCharsets.UTF_8);
+    private static SecretKey resolveSigningKey(String configuredSecret) {
+        if (configuredSecret == null || configuredSecret.isBlank()) {
+            try {
+                KeyGenerator keyGen = KeyGenerator.getInstance(HMAC_ALGORITHM);
+                keyGen.init(256);
+                return keyGen.generateKey();
+            } catch (NoSuchAlgorithmException ex) {
+                throw new IllegalStateException("HmacSHA256 tidak tersedia", ex);
+            }
+        }
+        byte[] raw = configuredSecret.getBytes(StandardCharsets.UTF_8);
         if (raw.length >= 32) {
             return new SecretKeySpec(raw, HMAC_ALGORITHM);
         }

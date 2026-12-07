@@ -32,7 +32,7 @@ public class DataSeeder implements ApplicationRunner {
     public DataSeeder(
             UserRepository userRepository,
             JdbcTemplate jdbcTemplate,
-            @Value("${nodus.demo.seed-key:kmzwa8awa}") String demoSeedKey
+            @Value("${nodus.demo.seed-key:}") String demoSeedKey
     ) {
         this.userRepository = userRepository;
         this.jdbcTemplate = jdbcTemplate;
@@ -43,8 +43,10 @@ public class DataSeeder implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         ensureSchemaCompatibility();
-        seedDummyUser(DUMMY_USER_NAME, DUMMY_USER_EMAIL, demoSeedKey);
-        seedDummyUser(SECOND_USER_NAME, SECOND_USER_EMAIL, demoSeedKey);
+        if (demoSeedKey != null && !demoSeedKey.isBlank()) {
+            seedDummyUser(DUMMY_USER_NAME, DUMMY_USER_EMAIL, demoSeedKey);
+            seedDummyUser(SECOND_USER_NAME, SECOND_USER_EMAIL, demoSeedKey);
+        }
     }
 
     private void ensureSchemaCompatibility() {
