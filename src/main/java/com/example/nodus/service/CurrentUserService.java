@@ -4,17 +4,21 @@ import com.example.nodus.entity.User;
 import com.example.nodus.exception.NotFoundException;
 import com.example.nodus.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 public class CurrentUserService {
 
     private static final String DEFAULT_USER_NAME = "default_user";
     private static final String DEFAULT_USER_EMAIL = "default@nodus.local";
-    private static final String DEFAULT_USER_PASSWORD = "password123";
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public CurrentUserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -41,7 +45,7 @@ public class CurrentUserService {
         User defaultUser = new User();
         defaultUser.setName(DEFAULT_USER_NAME);
         defaultUser.setEmail(DEFAULT_USER_EMAIL);
-        defaultUser.setPassword(DEFAULT_USER_PASSWORD);
+        defaultUser.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
         try {
             return userRepository.saveAndFlush(defaultUser);
         } catch (DataIntegrityViolationException ex) {

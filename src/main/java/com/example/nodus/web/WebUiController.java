@@ -1030,6 +1030,7 @@ public class WebUiController {
     private void addTokenCookie(HttpServletResponse response, String value, int maxAgeSeconds) {
         Cookie cookie = new Cookie(TOKEN_COOKIE_NAME, value);
         cookie.setHttpOnly(true);
+        cookie.setSecure(true);
         cookie.setPath("/");
         cookie.setMaxAge(maxAgeSeconds);
         response.addCookie(cookie);

@@ -6,7 +6,7 @@ import com.example.nodus.dto.ObjectResponse;
 import com.example.nodus.dto.PagedResponse;
 import com.example.nodus.dto.ReorderRequest;
 import com.example.nodus.dto.UpdateObjectRequest;
-import com.example.nodus.entity.User;
+import com.example.nodus.dto.UserProfileResponse;
 import com.example.nodus.service.ObjectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -52,10 +52,10 @@ public class ObjectController {
     public ResponseEntity<ObjectResponse> createObject(
             @PathVariable("page_id") Long pageId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody CreateObjectRequest request
     ) {
-        ObjectResponse created = objectService.createObject(pageId, request, currentUser.getId());
+        ObjectResponse created = objectService.createObject(pageId, request, currentUser.id());
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/objects/{object_id}")
                 .buildAndExpand(created.id())
@@ -74,10 +74,10 @@ public class ObjectController {
     public ResponseEntity<ObjectResponse> updateObject(
             @PathVariable("object_id") Long objectId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody UpdateObjectRequest request
     ) {
-        return ResponseEntity.ok(objectService.updateObject(objectId, request, currentUser.getId()));
+        return ResponseEntity.ok(objectService.updateObject(objectId, request, currentUser.id()));
     }
 
     @DeleteMapping("/objects/{object_id}")
@@ -85,9 +85,9 @@ public class ObjectController {
     public ResponseEntity<Void> deleteObject(
             @PathVariable("object_id") Long objectId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser
     ) {
-        objectService.deleteObject(objectId, currentUser.getId());
+        objectService.deleteObject(objectId, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 
@@ -96,10 +96,10 @@ public class ObjectController {
     public ResponseEntity<Void> reorderObjects(
             @PathVariable("page_id") Long pageId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody ReorderRequest request
     ) {
-        objectService.reorderObjects(pageId, request, currentUser.getId());
+        objectService.reorderObjects(pageId, request, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 }

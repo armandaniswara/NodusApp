@@ -92,11 +92,17 @@ class SearchServiceTest {
                 .contains("'chapter' AS type")
                 .contains("'page' AS type")
                 .contains("'object' AS type")
-                .doesNotContain("b.id = :bookId");
+                .contains(":includeBook = TRUE")
+                .contains(":filterByBook = FALSE");
         assertThat(paramCaptor.getValue().getValue("q")).isEqualTo("PostgreSQL");
+        assertThat(paramCaptor.getValue().getValue("includeBook")).isEqualTo(true);
+        assertThat(paramCaptor.getValue().getValue("includeChapter")).isEqualTo(true);
+        assertThat(paramCaptor.getValue().getValue("includePage")).isEqualTo(true);
+        assertThat(paramCaptor.getValue().getValue("includeObject")).isEqualTo(true);
+        assertThat(paramCaptor.getValue().getValue("filterByBook")).isEqualTo(false);
+        assertThat(paramCaptor.getValue().getValue("bookId")).isNull();
         assertThat(paramCaptor.getValue().getValue("limit")).isEqualTo(10);
         assertThat(paramCaptor.getValue().getValue("offset")).isEqualTo(10L);
-        assertThat(paramCaptor.getValue().hasValue("bookId")).isFalse();
         assertThat(result.totalItems()).isEqualTo(25L);
         assertThat(result.totalPages()).isEqualTo(3);
     }

@@ -15,9 +15,9 @@ import java.util.regex.Pattern;
 @Service
 public class MarkdownService {
 
-    private static final Pattern HEADING_PATTERN = Pattern.compile("^(#{1,6})\\s+(.+)$");
-    private static final Pattern UNORDERED_LIST_PATTERN = Pattern.compile("^[-*]\\s+(.+)$");
-    private static final Pattern ORDERED_LIST_PATTERN = Pattern.compile("^\\d+\\.\\s+(.+)$");
+    private static final Pattern HEADING_PATTERN = Pattern.compile("^(#{1,6})\\s++(.++)$");
+    private static final Pattern UNORDERED_LIST_PATTERN = Pattern.compile("^[-*]\\s++(.++)$");
+    private static final Pattern ORDERED_LIST_PATTERN = Pattern.compile("^\\d++\\.\\s++(.++)$");
     private static final Pattern BLOCKQUOTE_PATTERN = Pattern.compile("^>\\s?(.*)$");
     private static final Pattern HORIZONTAL_RULE_PATTERN = Pattern.compile("^([-*_]){3,}\\s*$");
     private static final Pattern FENCE_OPEN_PATTERN = Pattern.compile("^```([a-zA-Z0-9_-]*)$");
@@ -33,7 +33,7 @@ public class MarkdownService {
     private static final Pattern DANGEROUS_VOID_TAGS = Pattern.compile(
             "(?is)<(script|style|iframe|object|embed|svg|math|form|input|button|meta|link|base)\\b[^>]*/?>"
     );
-    private static final Pattern HTML_TAG_PATTERN = Pattern.compile("(?is)<(/?)([a-zA-Z0-9]+)([^>]*)>");
+    private static final Pattern HTML_TAG_PATTERN = Pattern.compile("(?is)<(/?)([a-zA-Z0-9]++)([^>]*+)>");
     private static final Pattern HREF_ATTR_PATTERN = Pattern.compile(
             "(?is)\\bhref\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'=<>`]+))"
     );

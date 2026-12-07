@@ -6,7 +6,7 @@ import com.example.nodus.dto.PageResponse;
 import com.example.nodus.dto.PagedResponse;
 import com.example.nodus.dto.ReorderRequest;
 import com.example.nodus.dto.UpdatePageRequest;
-import com.example.nodus.entity.User;
+import com.example.nodus.dto.UserProfileResponse;
 import com.example.nodus.exception.BadRequestException;
 import com.example.nodus.service.PageService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,10 +53,10 @@ public class PageController {
     public ResponseEntity<PageResponse> createPage(
             @PathVariable("chapter_id") Long chapterId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody CreatePageRequest request
     ) {
-        PageResponse created = pageService.createPage(chapterId, request, currentUser.getId());
+        PageResponse created = pageService.createPage(chapterId, request, currentUser.id());
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/pages/{page_id}")
                 .buildAndExpand(created.id())
@@ -86,10 +86,10 @@ public class PageController {
     public ResponseEntity<PageResponse> updatePage(
             @PathVariable("page_id") Long pageId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody UpdatePageRequest request
     ) {
-        return ResponseEntity.ok(pageService.updatePage(pageId, request, currentUser.getId()));
+        return ResponseEntity.ok(pageService.updatePage(pageId, request, currentUser.id()));
     }
 
     @DeleteMapping("/pages/{page_id}")
@@ -97,9 +97,9 @@ public class PageController {
     public ResponseEntity<Void> deletePage(
             @PathVariable("page_id") Long pageId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser
     ) {
-        pageService.deletePage(pageId, currentUser.getId());
+        pageService.deletePage(pageId, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 
@@ -108,10 +108,10 @@ public class PageController {
     public ResponseEntity<Void> reorderPages(
             @PathVariable("chapter_id") Long chapterId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody ReorderRequest request
     ) {
-        pageService.reorderPages(chapterId, request, currentUser.getId());
+        pageService.reorderPages(chapterId, request, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 }

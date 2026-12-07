@@ -37,8 +37,8 @@ public class User {
     private String email;
 
     @NotNull
-    @Size(min = 8, max = 15)
-    @Column(nullable = false)
+    @Size(min = 8, max = 100)
+    @Column(nullable = false, length = 100)
     @JsonIgnore
     private String password;
 

@@ -6,7 +6,7 @@ import com.example.nodus.dto.CreateChapterRequest;
 import com.example.nodus.dto.PagedResponse;
 import com.example.nodus.dto.ReorderRequest;
 import com.example.nodus.dto.UpdateChapterRequest;
-import com.example.nodus.entity.User;
+import com.example.nodus.dto.UserProfileResponse;
 import com.example.nodus.service.ChapterService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -52,10 +52,10 @@ public class ChapterController {
     public ResponseEntity<ChapterResponse> createChapter(
             @PathVariable("book_id") Long bookId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody CreateChapterRequest request
     ) {
-        ChapterResponse created = chapterService.createChapter(bookId, request, currentUser.getId());
+        ChapterResponse created = chapterService.createChapter(bookId, request, currentUser.id());
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/chapters/{chapter_id}")
                 .buildAndExpand(created.id())
@@ -74,10 +74,10 @@ public class ChapterController {
     public ResponseEntity<ChapterResponse> updateChapter(
             @PathVariable("chapter_id") Long chapterId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody UpdateChapterRequest request
     ) {
-        return ResponseEntity.ok(chapterService.updateChapter(chapterId, request, currentUser.getId()));
+        return ResponseEntity.ok(chapterService.updateChapter(chapterId, request, currentUser.id()));
     }
 
     @DeleteMapping("/chapters/{chapter_id}")
@@ -85,9 +85,9 @@ public class ChapterController {
     public ResponseEntity<Void> deleteChapter(
             @PathVariable("chapter_id") Long chapterId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser
     ) {
-        chapterService.deleteChapter(chapterId, currentUser.getId());
+        chapterService.deleteChapter(chapterId, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 
@@ -96,10 +96,10 @@ public class ChapterController {
     public ResponseEntity<Void> reorderChapters(
             @PathVariable("book_id") Long bookId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody ReorderRequest request
     ) {
-        chapterService.reorderChapters(bookId, request, currentUser.getId());
+        chapterService.reorderChapters(bookId, request, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 }

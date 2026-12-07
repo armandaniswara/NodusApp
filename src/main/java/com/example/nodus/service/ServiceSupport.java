@@ -54,17 +54,29 @@ final class ServiceSupport {
 
     static String slugify(String input) {
         String normalized = Normalizer.normalize(input == null ? "" : input, Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .replaceAll("\\p{InCombiningDiacriticalMarks}++", "")
                 .toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("^-+|-+$", "");
+                .replaceAll("[^a-z0-9]++", "-");
+        normalized = trimHyphens(normalized);
         if (normalized.isEmpty()) {
             return "book";
         }
         if (normalized.length() > MAX_SLUG_LENGTH) {
-            normalized = normalized.substring(0, MAX_SLUG_LENGTH).replaceAll("-+$", "");
+            normalized = trimHyphens(normalized.substring(0, MAX_SLUG_LENGTH));
         }
         return normalized.isEmpty() ? "book" : normalized;
+    }
+
+    private static String trimHyphens(String value) {
+        int start = 0;
+        int end = value.length();
+        while (start < end && value.charAt(start) == '-') {
+            start++;
+        }
+        while (end > start && value.charAt(end - 1) == '-') {
+            end--;
+        }
+        return value.substring(start, end);
     }
 
     /**

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -22,6 +23,8 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
+
+    private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder(4);
 
     @Mock
     private UserRepository userRepository;
@@ -125,6 +128,21 @@ class AuthServiceTest {
     }
 
     @Test
+    void loginRejectsUnencryptedPlaintextPassword() {
+        User legacyPlaintextUser = new User();
+        legacyPlaintextUser.setId(9L);
+        legacyPlaintextUser.setName("Legacy User");
+        legacyPlaintextUser.setEmail("legacy@nodus.local");
+        legacyPlaintextUser.setPassword("kmzwa8awa");
+        when(userRepository.findByEmailIgnoreCaseAndDeletedAtIsNull("legacy@nodus.local"))
+                .thenReturn(Optional.of(legacyPlaintextUser));
+
+        assertThatThrownBy(() -> authService.login(new LoginRequest("legacy@nodus.local", "kmzwa8awa")))
+                .isInstanceOf(UnauthorizedException.class)
+                .hasMessage("Email atau password salah");
+    }
+
+    @Test
     void toUserProfileMapsAllUserFields() {
         User user = createUser(7L, "Rina Kusuma", "rina@nodus.local", "secret");
 
@@ -142,7 +160,7 @@ class AuthServiceTest {
         user.setId(id);
         user.setName(name);
         user.setEmail(email);
-        user.setPassword(password);
+        user.setPassword(ENCODER.encode(password));
         user.setCreatedAt(LocalDateTime.now());
         user.setUpdatedAt(LocalDateTime.now());
         return user;

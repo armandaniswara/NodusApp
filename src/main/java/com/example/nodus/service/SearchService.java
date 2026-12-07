@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
+import java.sql.Types;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +20,59 @@ import java.util.Set;
 public class SearchService {
 
     private static final Set<String> ALLOWED_TYPES = Set.of("book", "chapter", "page", "object");
+
+    private static final String BASE_UNION_SQL =
+            "SELECT 'book' AS type, b.id AS id, b.title AS title, "
+            + "ts_headline('simple', COALESCE(b.title, ''), plainto_tsquery('simple', :q)) AS snippet, "
+            + "b.id AS book_id, b.title AS book_title, "
+            + "CAST(NULL AS BIGINT) AS chapter_id, CAST(NULL AS VARCHAR) AS chapter_title, "
+            + "CAST(NULL AS BIGINT) AS page_id, CAST(NULL AS VARCHAR) AS page_title, "
+            + "ts_rank(to_tsvector('simple', b.title), plainto_tsquery('simple', :q)) AS rank "
+            + "FROM books b "
+            + "WHERE :includeBook = TRUE AND b.deleted_at IS NULL "
+            + "AND (:filterByBook = FALSE OR b.id = :bookId) "
+            + "AND to_tsvector('simple', b.title) @@ plainto_tsquery('simple', :q) "
+            + "UNION ALL "
+            + "SELECT 'chapter' AS type, c.id AS id, c.title AS title, "
+            + "ts_headline('simple', COALESCE(c.title, ''), plainto_tsquery('simple', :q)) AS snippet, "
+            + "b.id AS book_id, b.title AS book_title, "
+            + "c.id AS chapter_id, c.title AS chapter_title, "
+            + "CAST(NULL AS BIGINT) AS page_id, CAST(NULL AS VARCHAR) AS page_title, "
+            + "ts_rank(to_tsvector('simple', c.title), plainto_tsquery('simple', :q)) AS rank "
+            + "FROM chapters c JOIN books b ON b.id = c.book_id "
+            + "WHERE :includeChapter = TRUE AND c.deleted_at IS NULL AND b.deleted_at IS NULL "
+            + "AND (:filterByBook = FALSE OR b.id = :bookId) "
+            + "AND to_tsvector('simple', c.title) @@ plainto_tsquery('simple', :q) "
+            + "UNION ALL "
+            + "SELECT 'page' AS type, p.id AS id, p.title AS title, "
+            + "ts_headline('simple', COALESCE(p.title, ''), plainto_tsquery('simple', :q)) AS snippet, "
+            + "b.id AS book_id, b.title AS book_title, "
+            + "c.id AS chapter_id, c.title AS chapter_title, "
+            + "p.id AS page_id, p.title AS page_title, "
+            + "ts_rank(to_tsvector('simple', p.title), plainto_tsquery('simple', :q)) AS rank "
+            + "FROM pages p JOIN chapters c ON c.id = p.chapter_id JOIN books b ON b.id = c.book_id "
+            + "WHERE :includePage = TRUE AND p.deleted_at IS NULL AND c.deleted_at IS NULL AND b.deleted_at IS NULL "
+            + "AND (:filterByBook = FALSE OR b.id = :bookId) "
+            + "AND to_tsvector('simple', p.title) @@ plainto_tsquery('simple', :q) "
+            + "UNION ALL "
+            + "SELECT 'object' AS type, o.id AS id, p.title AS title, "
+            + "ts_headline('simple', COALESCE(o.content_md, ''), plainto_tsquery('simple', :q)) AS snippet, "
+            + "b.id AS book_id, b.title AS book_title, "
+            + "c.id AS chapter_id, c.title AS chapter_title, "
+            + "p.id AS page_id, p.title AS page_title, "
+            + "ts_rank(to_tsvector('simple', o.content_md), plainto_tsquery('simple', :q)) AS rank "
+            + "FROM objects o JOIN pages p ON p.id = o.page_id JOIN chapters c ON c.id = p.chapter_id JOIN books b ON b.id = c.book_id "
+            + "WHERE :includeObject = TRUE AND o.deleted_at IS NULL AND p.deleted_at IS NULL AND c.deleted_at IS NULL AND b.deleted_at IS NULL "
+            + "AND (:filterByBook = FALSE OR b.id = :bookId) "
+            + "AND to_tsvector('simple', o.content_md) @@ plainto_tsquery('simple', :q)";
+
+    private static final String COUNT_SQL = "SELECT COUNT(*) FROM (" + BASE_UNION_SQL + ") AS search_count";
+
+    private static final String DATA_SQL =
+            "SELECT type, id, title, snippet, book_id, book_title, chapter_id, chapter_title, page_id, page_title "
+            + "FROM (" + BASE_UNION_SQL + ") AS search_results "
+            + "ORDER BY rank DESC, id ASC "
+            + "LIMIT :limit OFFSET :offset";
 
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
@@ -37,28 +90,21 @@ public class SearchService {
         Pageable pageable = ServiceSupport.toPageable(page, size);
         Set<String> types = parseTypes(type);
 
-        String unionSql = buildUnionSql(types, bookId != null);
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("q", trimmedQuery)
+                .addValue("includeBook", types.contains("book"))
+                .addValue("includeChapter", types.contains("chapter"))
+                .addValue("includePage", types.contains("page"))
+                .addValue("includeObject", types.contains("object"))
+                .addValue("filterByBook", bookId != null)
+                .addValue("bookId", bookId, Types.BIGINT)
                 .addValue("limit", pageable.getPageSize())
                 .addValue("offset", pageable.getOffset());
-        if (bookId != null) {
-            params.addValue("bookId", bookId);
-        }
 
-        Long totalObj = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM (" + unionSql + ") AS search_count",
-                params,
-                Long.class
-        );
+        Long totalObj = jdbcTemplate.queryForObject(COUNT_SQL, params, Long.class);
         long totalItems = totalObj != null ? totalObj : 0L;
 
-        String dataSql = "SELECT type, id, title, snippet, book_id, book_title, chapter_id, chapter_title, page_id, page_title "
-                + "FROM (" + unionSql + ") AS search_results "
-                + "ORDER BY rank DESC, id ASC "
-                + "LIMIT :limit OFFSET :offset";
-
-        List<SearchResultResponse> items = jdbcTemplate.query(dataSql, params, (rs, rowNum) -> new SearchResultResponse(
+        List<SearchResultResponse> items = jdbcTemplate.query(DATA_SQL, params, (rs, rowNum) -> new SearchResultResponse(
                 rs.getString("type"),
                 rs.getLong("id"),
                 rs.getString("title"),
@@ -94,75 +140,5 @@ public class SearchService {
             parsed.add(normalized);
         }
         return parsed;
-    }
-
-    private String buildUnionSql(Set<String> types, boolean filterByBookId) {
-        String bookFilter = filterByBookId ? " AND b.id = :bookId" : "";
-        List<String> branches = new ArrayList<>();
-
-        if (types.contains("book")) {
-            branches.add(branchSql(
-                    "book", "b.id", "b.title", "b.title",
-                    "CAST(NULL AS BIGINT)", "CAST(NULL AS VARCHAR)",
-                    "CAST(NULL AS BIGINT)", "CAST(NULL AS VARCHAR)",
-                    "FROM books b",
-                    "WHERE b.deleted_at IS NULL" + bookFilter
-            ));
-        }
-        if (types.contains("chapter")) {
-            branches.add(branchSql(
-                    "chapter", "c.id", "c.title", "c.title",
-                    "c.id", "c.title",
-                    "CAST(NULL AS BIGINT)", "CAST(NULL AS VARCHAR)",
-                    "FROM chapters c JOIN books b ON b.id = c.book_id",
-                    "WHERE c.deleted_at IS NULL AND b.deleted_at IS NULL" + bookFilter
-            ));
-        }
-        if (types.contains("page")) {
-            branches.add(branchSql(
-                    "page", "p.id", "p.title", "p.title",
-                    "c.id", "c.title",
-                    "p.id", "p.title",
-                    "FROM pages p JOIN chapters c ON c.id = p.chapter_id JOIN books b ON b.id = c.book_id",
-                    "WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL AND b.deleted_at IS NULL" + bookFilter
-            ));
-        }
-        if (types.contains("object")) {
-            branches.add(branchSql(
-                    "object", "o.id", "p.title", "o.content_md",
-                    "c.id", "c.title",
-                    "p.id", "p.title",
-                    "FROM objects o JOIN pages p ON p.id = o.page_id JOIN chapters c ON c.id = p.chapter_id JOIN books b ON b.id = c.book_id",
-                    "WHERE o.deleted_at IS NULL AND p.deleted_at IS NULL AND c.deleted_at IS NULL AND b.deleted_at IS NULL" + bookFilter
-            ));
-        }
-
-        return String.join(" UNION ALL ", branches);
-    }
-
-    private String branchSql(
-            String typeName,
-            String idExpr,
-            String titleExpr,
-            String matchExpr,
-            String chapterIdExpr,
-            String chapterTitleExpr,
-            String pageIdExpr,
-            String pageTitleExpr,
-            String fromClause,
-            String whereClause
-    ) {
-        return String.format(
-                "SELECT '%s' AS type, %s AS id, %s AS title, "
-                        + "ts_headline('simple', COALESCE(%s, ''), plainto_tsquery('simple', :q)) AS snippet, "
-                        + "b.id AS book_id, b.title AS book_title, "
-                        + "%s AS chapter_id, %s AS chapter_title, "
-                        + "%s AS page_id, %s AS page_title, "
-                        + "ts_rank(to_tsvector('simple', %s), plainto_tsquery('simple', :q)) AS rank "
-                        + "%s %s AND to_tsvector('simple', %s) @@ plainto_tsquery('simple', :q)",
-                typeName, idExpr, titleExpr, matchExpr,
-                chapterIdExpr, chapterTitleExpr, pageIdExpr, pageTitleExpr,
-                matchExpr, fromClause, whereClause, matchExpr
-        );
     }
 }

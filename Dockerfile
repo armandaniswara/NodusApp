@@ -16,6 +16,7 @@ RUN ./mvnw -B package -DskipTests
 FROM eclipse-temurin:25-jre-alpine AS runtime
 WORKDIR /app
 
+RUN apk upgrade --no-cache
 RUN addgroup -S spring && adduser -S spring -G spring
 COPY --from=build /app/target/nodus-*.jar /app/app.jar
 RUN chown spring:spring /app/app.jar

@@ -6,7 +6,7 @@ import com.example.nodus.dto.CreateBookRequest;
 import com.example.nodus.dto.PagedResponse;
 import com.example.nodus.dto.ReorderRequest;
 import com.example.nodus.dto.UpdateBookRequest;
-import com.example.nodus.entity.User;
+import com.example.nodus.dto.UserProfileResponse;
 import com.example.nodus.service.BookService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -43,21 +43,21 @@ public class BookController {
     @Operation(summary = "Daftar semua Book", description = "Mengambil seluruh Book aktif dari semua user dengan Book milik user login di urutan awal")
     public ResponseEntity<PagedResponse<BookResponse>> listBooks(
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        return ResponseEntity.ok(bookService.listBooks(currentUser.getId(), page, size));
+        return ResponseEntity.ok(bookService.listBooks(currentUser.id(), page, size));
     }
 
     @PostMapping
     @Operation(summary = "Membuat Book", description = "Membuat Book baru dan mengembalikan lokasi resource yang dibuat")
     public ResponseEntity<BookResponse> createBook(
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody CreateBookRequest request
     ) {
-        BookResponse created = bookService.createBook(request, currentUser.getId());
+        BookResponse created = bookService.createBook(request, currentUser.id());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{book_id}")
                 .buildAndExpand(created.id())
@@ -76,10 +76,10 @@ public class BookController {
     public ResponseEntity<BookResponse> updateBook(
             @PathVariable("book_id") Long bookId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody UpdateBookRequest request
     ) {
-        return ResponseEntity.ok(bookService.updateBook(bookId, request, currentUser.getId()));
+        return ResponseEntity.ok(bookService.updateBook(bookId, request, currentUser.id()));
     }
 
     @DeleteMapping("/{book_id}")
@@ -87,9 +87,9 @@ public class BookController {
     public ResponseEntity<Void> deleteBook(
             @PathVariable("book_id") Long bookId,
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser
     ) {
-        bookService.deleteBook(bookId, currentUser.getId());
+        bookService.deleteBook(bookId, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 
@@ -97,10 +97,10 @@ public class BookController {
     @Operation(summary = "Mengurutkan ulang Book", description = "Mengubah urutan Book aktif milik user sesuai daftar ID")
     public ResponseEntity<Void> reorderBooks(
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser,
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser,
             @Valid @RequestBody ReorderRequest request
     ) {
-        bookService.reorderBooks(request, currentUser.getId());
+        bookService.reorderBooks(request, currentUser.id());
         return ResponseEntity.noContent().build();
     }
 }

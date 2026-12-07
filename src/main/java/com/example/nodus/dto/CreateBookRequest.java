@@ -13,7 +13,7 @@ public record CreateBookRequest(
         String title,
 
         @Schema(description = "Slug URL unik (opsional, dibuat otomatis dari title jika kosong)", example = "panduan-arsitektur-backend")
-        @Pattern(regexp = "^[a-z0-9]+(?:-[a-z0-9]+)*$", message = "format slug harus huruf kecil, angka, dan tanda hubung")
+        @Pattern(regexp = "^[a-z0-9]++(?:-[a-z0-9]++)*+$", message = "format slug harus huruf kecil, angka, dan tanda hubung")
         @Size(max = 100, message = "maksimal 100 karakter")
         String slug,
 

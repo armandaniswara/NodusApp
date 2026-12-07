@@ -137,6 +137,7 @@ class WebUiControllerUnitTest {
         assertThat(cookie).isNotNull();
         assertThat(cookie.getValue()).isEqualTo("tok-123");
         assertThat(cookie.isHttpOnly()).isTrue();
+        assertThat(cookie.getSecure()).isTrue();
         assertThat(cookie.getMaxAge()).isEqualTo(86400);
     }
 

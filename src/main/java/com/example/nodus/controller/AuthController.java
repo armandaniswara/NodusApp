@@ -4,7 +4,6 @@ import com.example.nodus.config.AuthInterceptor;
 import com.example.nodus.dto.AuthTokenResponse;
 import com.example.nodus.dto.LoginRequest;
 import com.example.nodus.dto.UserProfileResponse;
-import com.example.nodus.entity.User;
 import com.example.nodus.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -49,8 +48,8 @@ public class AuthController {
     @Operation(summary = "Profil user saat ini", description = "Mengambil profil user yang sedang login berdasarkan Bearer token")
     public ResponseEntity<UserProfileResponse> me(
             @Parameter(hidden = true)
-            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) User currentUser
+            @RequestAttribute(AuthInterceptor.ATTR_CURRENT_USER) UserProfileResponse currentUser
     ) {
-        return ResponseEntity.ok(authService.toUserProfile(currentUser));
+        return ResponseEntity.ok(currentUser);
     }
 }

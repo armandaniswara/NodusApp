@@ -11,7 +11,7 @@ public record UpdateBookRequest(
         String title,
 
         @Schema(description = "Slug URL unik baru", example = "panduan-arsitektur-backend-v2")
-        @Pattern(regexp = "^[a-z0-9]+(?:-[a-z0-9]+)*$", message = "format slug harus huruf kecil, angka, dan tanda hubung")
+        @Pattern(regexp = "^[a-z0-9]++(?:-[a-z0-9]++)*+$", message = "format slug harus huruf kecil, angka, dan tanda hubung")
         @Size(max = 100, message = "maksimal 100 karakter")
         String slug,
 

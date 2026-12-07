@@ -6,25 +6,30 @@ import com.example.nodus.dto.UserProfileResponse;
 import com.example.nodus.entity.User;
 import com.example.nodus.exception.UnauthorizedException;
 import com.example.nodus.repository.UserRepository;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
+import javax.crypto.Mac;
 import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Date;
+import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -37,15 +42,20 @@ public class AuthService {
     public static final String SESSION_KEY_PREFIX = "nodus:session:";
     private static final String DEFAULT_JWT_SECRET = "nodus-lps-default-hmac-sha256-secret-key-2026-min-32-bytes";
     private static final long DEFAULT_TTL_HOURS = 24L;
+    private static final String HMAC_ALGORITHM = "HmacSHA256";
+    private static final Base64.Encoder BASE64_URL_ENCODER = Base64.getUrlEncoder().withoutPadding();
+    private static final Base64.Decoder BASE64_URL_DECODER = Base64.getUrlDecoder();
+    private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
 
     private final UserRepository userRepository;
     private final StringRedisTemplate redisTemplate;
     private final SecretKey signingKey;
     private final long ttlHours;
+    private final PasswordEncoder passwordEncoder;
     private final Map<String, TokenSession> activeTokens = new ConcurrentHashMap<>();
 
     public AuthService(UserRepository userRepository) {
-        this(userRepository, null, DEFAULT_JWT_SECRET, DEFAULT_TTL_HOURS);
+        this(userRepository, null, DEFAULT_JWT_SECRET, DEFAULT_TTL_HOURS, new BCryptPasswordEncoder());
     }
 
     @Autowired
@@ -53,13 +63,15 @@ public class AuthService {
             UserRepository userRepository,
             @Autowired(required = false) StringRedisTemplate redisTemplate,
             @Value("${nodus.jwt.secret:" + DEFAULT_JWT_SECRET + "}") String jwtSecret,
-            @Value("${nodus.jwt.ttl-hours:24}") Long ttlHours
+            @Value("${nodus.jwt.ttl-hours:24}") Long ttlHours,
+            @Autowired(required = false) PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
         this.redisTemplate = redisTemplate;
         String effectiveSecret = (jwtSecret == null || jwtSecret.isBlank()) ? DEFAULT_JWT_SECRET : jwtSecret;
         this.signingKey = deriveHmacKey(effectiveSecret);
         this.ttlHours = (ttlHours != null && ttlHours > 0) ? ttlHours : DEFAULT_TTL_HOURS;
+        this.passwordEncoder = passwordEncoder != null ? passwordEncoder : new BCryptPasswordEncoder();
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +84,7 @@ public class AuthService {
         User user = userRepository.findByEmailIgnoreCaseAndDeletedAtIsNull(email)
                 .orElseThrow(() -> new UnauthorizedException("Email atau password salah"));
 
-        if (!Objects.equals(user.getPassword(), request.password())) {
+        if (!isBcryptPasswordValid(request.password(), user.getPassword())) {
             throw new UnauthorizedException("Email atau password salah");
         }
 
@@ -81,24 +93,15 @@ public class AuthService {
         Instant expiresInstant = now.plus(Duration.ofHours(ttlHours));
         LocalDateTime expiresAt = LocalDateTime.ofInstant(expiresInstant, ZoneId.systemDefault());
 
-        String jwt = Jwts.builder()
-                .header().type("JWT").and()
-                .id(jti)
-                .subject(String.valueOf(user.getId()))
-                .claim("name", user.getName())
-                .claim("email", user.getEmail())
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(expiresInstant))
-                .signWith(signingKey, Jwts.SIG.HS256)
-                .compact();
+        String jwt = generateJwt(user, jti, now, expiresInstant);
 
         storeSession(jti, user.getId(), expiresAt);
         return new AuthTokenResponse(jwt, "Bearer", expiresAt, toUserProfile(user));
     }
 
     public void logout(String token) {
-        Claims claims = parseAndVerifyClaims(token);
-        String jti = claims.getId();
+        VerifiedClaims claims = parseAndVerifyClaims(token);
+        String jti = claims.jti();
         if (jti == null || jti.isBlank() || !removeSession(jti)) {
             throw new UnauthorizedException("Token tidak valid atau sudah dicabut");
         }
@@ -106,9 +109,9 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public User authenticate(String token) {
-        Claims claims = parseAndVerifyClaims(token);
-        String jti = claims.getId();
-        Long subjectUserId = parseLong(claims.getSubject());
+        VerifiedClaims claims = parseAndVerifyClaims(token);
+        String jti = claims.jti();
+        Long subjectUserId = parseLong(claims.subject());
         if (jti == null || subjectUserId == null) {
             throw new UnauthorizedException("Token tidak valid atau sudah kedaluwarsa");
         }
@@ -123,8 +126,8 @@ public class AuthService {
     }
 
     public String extractSessionKey(String token) {
-        Claims claims = parseAndVerifyClaims(token);
-        return SESSION_KEY_PREFIX + claims.getId();
+        VerifiedClaims claims = parseAndVerifyClaims(token);
+        return SESSION_KEY_PREFIX + claims.jti();
     }
 
     public UserProfileResponse toUserProfile(User user) {
@@ -137,18 +140,72 @@ public class AuthService {
         );
     }
 
-    private Claims parseAndVerifyClaims(String token) {
+    private boolean isBcryptPasswordValid(String rawPassword, String storedHash) {
+        if (rawPassword == null || storedHash == null || !storedHash.startsWith("$2")) {
+            return false;
+        }
+        return passwordEncoder.matches(rawPassword, storedHash);
+    }
+
+    private String generateJwt(User user, String jti, Instant issuedAt, Instant expiresAt) {
+        Map<String, Object> header = Map.of("alg", "HS256", "typ", "JWT");
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("jti", jti);
+        payload.put("sub", String.valueOf(user.getId()));
+        payload.put("name", user.getName());
+        payload.put("email", user.getEmail());
+        payload.put("iat", issuedAt.getEpochSecond());
+        payload.put("exp", expiresAt.getEpochSecond());
+
+        String headerPart = BASE64_URL_ENCODER.encodeToString(JSON_MAPPER.writeValueAsBytes(header));
+        String payloadPart = BASE64_URL_ENCODER.encodeToString(JSON_MAPPER.writeValueAsBytes(payload));
+        String signingInput = headerPart + "." + payloadPart;
+        byte[] signature = signHmacSha256(signingInput.getBytes(StandardCharsets.US_ASCII));
+        return signingInput + "." + BASE64_URL_ENCODER.encodeToString(signature);
+    }
+
+    private VerifiedClaims parseAndVerifyClaims(String token) {
         if (token == null || token.isBlank()) {
             throw new UnauthorizedException("Token autentikasi wajib diisi");
         }
         try {
-            return Jwts.parser()
-                    .verifyWith(signingKey)
-                    .build()
-                    .parseSignedClaims(token.trim())
-                    .getPayload();
-        } catch (JwtException | IllegalArgumentException ex) {
+            String[] parts = token.trim().split("\\.", -1);
+            if (parts.length != 3 || parts[0].isBlank() || parts[1].isBlank() || parts[2].isBlank()) {
+                throw new UnauthorizedException("Token JWT tidak valid atau sudah kedaluwarsa");
+            }
+
+            byte[] actualSignature = BASE64_URL_DECODER.decode(parts[2]);
+            byte[] expectedSignature = signHmacSha256((parts[0] + "." + parts[1]).getBytes(StandardCharsets.US_ASCII));
+            if (!MessageDigest.isEqual(expectedSignature, actualSignature)) {
+                throw new UnauthorizedException("Token JWT tidak valid atau sudah kedaluwarsa");
+            }
+
+            JsonNode headerNode = JSON_MAPPER.readTree(BASE64_URL_DECODER.decode(parts[0]));
+            if (!"HS256".equals(headerNode.path("alg").asString(""))) {
+                throw new UnauthorizedException("Token JWT tidak valid atau sudah kedaluwarsa");
+            }
+
+            JsonNode payloadNode = JSON_MAPPER.readTree(BASE64_URL_DECODER.decode(parts[1]));
+            long expiresAtEpoch = payloadNode.path("exp").asLong(0L);
+            if (expiresAtEpoch <= Instant.now().getEpochSecond()) {
+                throw new UnauthorizedException("Token JWT tidak valid atau sudah kedaluwarsa");
+            }
+
+            String jti = payloadNode.path("jti").asString(null);
+            String subject = payloadNode.path("sub").asString(null);
+            return new VerifiedClaims(jti, subject);
+        } catch (IllegalArgumentException | JacksonException ex) {
             throw new UnauthorizedException("Token JWT tidak valid atau sudah kedaluwarsa");
+        }
+    }
+
+    private byte[] signHmacSha256(byte[] data) {
+        try {
+            Mac mac = Mac.getInstance(HMAC_ALGORITHM);
+            mac.init(signingKey);
+            return mac.doFinal(data);
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("Gagal menandatangani token JWT HS256", ex);
         }
     }
 
@@ -183,11 +240,11 @@ public class AuthService {
     private static SecretKey deriveHmacKey(String secret) {
         byte[] raw = secret.getBytes(StandardCharsets.UTF_8);
         if (raw.length >= 32) {
-            return Keys.hmacShaKeyFor(raw);
+            return new SecretKeySpec(raw, HMAC_ALGORITHM);
         }
         try {
             byte[] sha256 = MessageDigest.getInstance("SHA-256").digest(raw);
-            return Keys.hmacShaKeyFor(sha256);
+            return new SecretKeySpec(sha256, HMAC_ALGORITHM);
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException("SHA-256 tidak tersedia", ex);
         }
@@ -202,6 +259,9 @@ public class AuthService {
         } catch (NumberFormatException ex) {
             return null;
         }
+    }
+
+    private record VerifiedClaims(String jti, String subject) {
     }
 
     private record TokenSession(Long userId, LocalDateTime expiresAt) {

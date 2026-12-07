@@ -4,9 +4,12 @@ import com.example.nodus.entity.User;
 import com.example.nodus.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,26 +20,31 @@ public class DataSeeder implements ApplicationRunner {
 
     public static final String DUMMY_USER_NAME = "Arman Daniswara";
     public static final String DUMMY_USER_EMAIL = "arman@nodus.local";
-    public static final String DUMMY_USER_PASSWORD = "kmzwa8awa";
 
     public static final String SECOND_USER_NAME = "Rina Kusuma";
     public static final String SECOND_USER_EMAIL = "rina@nodus.local";
-    public static final String SECOND_USER_PASSWORD = "kmzwa8awa";
 
     private final UserRepository userRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final String demoSeedKey;
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public DataSeeder(UserRepository userRepository, JdbcTemplate jdbcTemplate) {
+    public DataSeeder(
+            UserRepository userRepository,
+            JdbcTemplate jdbcTemplate,
+            @Value("${nodus.demo.seed-key:kmzwa8awa}") String demoSeedKey
+    ) {
         this.userRepository = userRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.demoSeedKey = demoSeedKey;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
         ensureSchemaCompatibility();
-        seedDummyUser(DUMMY_USER_NAME, DUMMY_USER_EMAIL, DUMMY_USER_PASSWORD);
-        seedDummyUser(SECOND_USER_NAME, SECOND_USER_EMAIL, SECOND_USER_PASSWORD);
+        seedDummyUser(DUMMY_USER_NAME, DUMMY_USER_EMAIL, demoSeedKey);
+        seedDummyUser(SECOND_USER_NAME, SECOND_USER_EMAIL, demoSeedKey);
     }
 
     private void ensureSchemaCompatibility() {
@@ -75,20 +83,23 @@ public class DataSeeder implements ApplicationRunner {
         jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_objects_content_fts ON objects USING GIN (to_tsvector('simple', content_md))");
     }
 
-    private void seedDummyUser(String name, String email, String password) {
+    private void seedDummyUser(String name, String email, String rawKey) {
         User user = userRepository.findByName(name).orElse(null);
         if (user == null) {
             user = new User();
             user.setName(name);
             user.setEmail(email);
-            user.setPassword(password);
+            user.setPassword(passwordEncoder.encode(rawKey));
             userRepository.saveAndFlush(user);
             log.info("Dummy user '{}' berhasil dibuat", name);
-        } else if (user.getDeletedAt() != null || !password.equals(user.getPassword())) {
+        } else if (user.getDeletedAt() != null
+                || user.getPassword() == null
+                || !user.getPassword().startsWith("$2")
+                || !passwordEncoder.matches(rawKey, user.getPassword())) {
             user.setDeletedAt(null);
-            user.setPassword(password);
+            user.setPassword(passwordEncoder.encode(rawKey));
             userRepository.saveAndFlush(user);
-            log.info("Dummy user '{}' diperbarui", name);
+            log.info("Dummy user '{}' berhasil diperbarui dengan hash BCrypt", name);
         }
     }
 }
