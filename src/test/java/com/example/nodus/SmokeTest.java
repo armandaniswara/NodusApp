@@ -241,8 +241,10 @@ class SmokeTest {
     @DisplayName("17. Web UI creating a Book renders 3-column layout, right outline, and book pager")
     void webUiCreateAndViewBookWith3ColumnLayoutAndPager() throws Exception {
         Cookie sessionCookie = loginWebUi();
-        String slug = "smoke-book-" + System.currentTimeMillis();
+        long ts = System.currentTimeMillis();
+        String slug = "smoke-book-" + ts;
         Long bookId = createBookViaWebUi(sessionCookie, "Buku Smoke Layout", slug);
+        createBookViaWebUi(sessionCookie, "Buku Smoke Pager Next", "smoke-book-next-" + ts);
 
         mockMvc.perform(get("/ui/books/" + bookId).cookie(sessionCookie))
                 .andExpect(status().isOk())
