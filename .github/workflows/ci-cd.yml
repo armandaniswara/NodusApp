@@ -215,31 +215,45 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
-          if [ -n "$VPS_HOST" ] && [ -n "$VPS_USER" ] && [ -n "$VPS_SSH_KEY" ]; then
+          if [ -n "$VPS_HOST" ] && [ -n "$VPS_USER" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "VPS secrets (VPS_HOST, VPS_USER, VPS_SSH_KEY) belum diatur. Tahap deploy dilewati."
+            echo "VPS secrets (VPS_HOST, VPS_USER) belum diatur. Tahap deploy dilewati."
           fi
 
       - name: Deploy via SSH to VPS
         if: steps.vps-check.outputs.enabled == 'true'
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          passphrase: ${{ secrets.VPS_SSH_PASSPHRASE }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          script: |
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR || '~/nodus' }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          set -e
+          CLEAN_HOST="${VPS_HOST#*@}"
+          CLEAN_HOST="${CLEAN_HOST%%:*}"
+          PORT_ARG="${VPS_PORT:-22}"
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 -p "$PORT_ARG")
+
+          KEY_FILE=""
+          if printf '%s' "$VPS_SSH_KEY" | grep -q "BEGIN .*PRIVATE KEY"; then
+            KEY_FILE="$(mktemp)"
+            printf '%s\n' "$VPS_SSH_KEY" > "$KEY_FILE"
+            chmod 600 "$KEY_FILE"
+            SSH_OPTS+=(-i "$KEY_FILE")
+          fi
+          trap 'rm -f "$KEY_FILE"' EXIT
+
+          ssh "${SSH_OPTS[@]}" "${VPS_USER}@${CLEAN_HOST}" "RAW_DIR='$VPS_APP_DIR' REPO_SLUG='$REPO_SLUG' bash -s" << 'EOF'
             set -e
-            RAW_DIR="${{ vars.VPS_APP_DIR || '~/nodus' }}"
             APP_DIR="${RAW_DIR/#\~/$HOME}"
             if [ ! -d "$APP_DIR/.git" ]; then
               mkdir -p "$(dirname "$APP_DIR")"
-              git clone "https://github.com/${{ github.repository }}.git" "$APP_DIR"
+              git clone "https://github.com/${REPO_SLUG}.git" "$APP_DIR"
             fi
             cd "$APP_DIR"
             git fetch origin main
@@ -251,3 +265,4 @@ jobs:
               sudo -n docker compose up -d --build --remove-orphans
               sudo -n docker image prune -f
             fi
+          EOF
