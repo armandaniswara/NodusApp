@@ -261,8 +261,10 @@ jobs:
             if docker info >/dev/null 2>&1; then
               docker compose up -d --build --remove-orphans
               docker image prune -f
+              docker builder prune -f --filter "until=24h"
             else
               sudo -n docker compose up -d --build --remove-orphans
               sudo -n docker image prune -f
+              sudo -n docker builder prune -f --filter "until=24h"
             fi
           EOF
